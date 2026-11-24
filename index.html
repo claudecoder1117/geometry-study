@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Geometry Study — Housen</title>
-<script>window.__BUILD_ID__="4c8c1aa02f6c";</script>
+<script>window.__BUILD_ID__="0c6c5bb34f75";</script>
 <style>
 :root{--bg:#f2f5fb;--panel:#ffffff;--ink:#182238;--mut:#64708a;--acc:#2456d6;--acc-d:#1b41a8;--ok:#15803d;--okbg:#e9f7ef;--bad:#b91c1c;--badbg:#fdeaea;--line:#e2e8f4;--gold:#8a6d00;}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
@@ -465,7 +465,7 @@ function mkQ(topic,q,correct,cands){
 const TOPICS={};
 function registerTopic(t){TOPICS[t.id]=t;}
 //__HELPERS_END__
-const MANIFEST={"active": ["parallel-transversals", "crook-problems", "point-line-distance", "line-equations", "proofs-intro", "proving-parallel", "translations", "reflections", "rotations", "compositions", "dilations"], "archive": ["midpoint", "distance", "missing-endpoint", "partition", "seg-add", "radicals", "graphing", "coord-perimeter-area"], "assignmentSets": [{"id": "midpoint-distance-hw", "name": "Midpoint & Distance HW", "topics": ["midpoint", "distance", "missing-endpoint"]}, {"id": "segment-addition-hw", "name": "Segment Addition HW", "topics": ["seg-add"]}, {"id": "partitioning-hw", "name": "Partitioning HW", "topics": ["partition"]}, {"id": "radicals-review", "name": "Radicals Review", "topics": ["radicals"]}, {"id": "graphing-hw", "name": "Graphing HW", "topics": ["graphing"]}, {"id": "coord-perimeter-area-hw", "name": "Coordinate Perimeter & Area HW", "topics": ["coord-perimeter-area"]}, {"id": "unit-1b-review-packet", "name": "Unit 1B Review Packet", "topics": ["midpoint", "distance", "missing-endpoint", "partition", "seg-add", "radicals", "graphing", "coord-perimeter-area"]}, {"id": "parallel-transversals-hw", "name": "Parallel Lines & Transversals HW", "topics": ["parallel-transversals"]}, {"id": "packet-4-7-8", "name": "Packet pp. 4, 7, 8", "topics": ["parallel-transversals", "crook-problems"]}, {"id": "p-13-hw", "name": "p. 13", "topics": ["point-line-distance", "line-equations"]}, {"id": "p-12-p-14-hw", "name": "p. 12 & p. 14", "topics": ["proofs-intro"]}, {"id": "unit-2-review", "name": "Unit 2 Review", "topics": ["parallel-transversals", "crook-problems", "point-line-distance", "line-equations", "proofs-intro", "proving-parallel"]}, {"id": "p-11-p-14-hw", "name": "p. 11 #35 & p. 14", "topics": ["proving-parallel"]}, {"id": "unit-3-transformations", "name": "Unit 3: Transformations pp. 1-4", "topics": ["translations"]}, {"id": "pp-7-10-hw", "name": "pp. 7-10", "topics": ["translations", "reflections"]}, {"id": "unit-3-test-review", "name": "Unit 3 Test Review (Nov 23)", "topics": ["translations", "reflections", "rotations", "compositions", "dilations"]}, {"id": "rotations-pp-11-14", "name": "Rotations pp. 11-14", "topics": ["rotations"]}, {"id": "pp-15-20-hw", "name": "pp. 15-20", "topics": ["compositions"]}, {"id": "dilations-pp-7-8", "name": "Dilations pp. 7-8", "topics": ["dilations"]}], "currentUnit": "3"};
+const MANIFEST={"active": ["parallel-transversals", "crook-problems", "point-line-distance", "line-equations", "proofs-intro", "proving-parallel", "classifying-triangles", "triangle-angle-sum"], "archive": ["midpoint", "distance", "missing-endpoint", "partition", "seg-add", "radicals", "graphing", "coord-perimeter-area", "translations", "reflections", "rotations", "compositions", "dilations"], "assignmentSets": [{"id": "midpoint-distance-hw", "name": "Midpoint & Distance HW", "topics": ["midpoint", "distance", "missing-endpoint"]}, {"id": "segment-addition-hw", "name": "Segment Addition HW", "topics": ["seg-add"]}, {"id": "partitioning-hw", "name": "Partitioning HW", "topics": ["partition"]}, {"id": "radicals-review", "name": "Radicals Review", "topics": ["radicals"]}, {"id": "graphing-hw", "name": "Graphing HW", "topics": ["graphing"]}, {"id": "coord-perimeter-area-hw", "name": "Coordinate Perimeter & Area HW", "topics": ["coord-perimeter-area"]}, {"id": "unit-1b-review-packet", "name": "Unit 1B Review Packet", "topics": ["midpoint", "distance", "missing-endpoint", "partition", "seg-add", "radicals", "graphing", "coord-perimeter-area"]}, {"id": "parallel-transversals-hw", "name": "Parallel Lines & Transversals HW", "topics": ["parallel-transversals"]}, {"id": "packet-4-7-8", "name": "Packet pp. 4, 7, 8", "topics": ["parallel-transversals", "crook-problems"]}, {"id": "p-13-hw", "name": "p. 13", "topics": ["point-line-distance", "line-equations"]}, {"id": "p-12-p-14-hw", "name": "p. 12 & p. 14", "topics": ["proofs-intro"]}, {"id": "unit-2-review", "name": "Unit 2 Review", "topics": ["parallel-transversals", "crook-problems", "point-line-distance", "line-equations", "proofs-intro", "proving-parallel"]}, {"id": "p-11-p-14-hw", "name": "p. 11 #35 & p. 14", "topics": ["proving-parallel"]}, {"id": "unit-3-transformations", "name": "Unit 3: Transformations pp. 1-4", "topics": ["translations"]}, {"id": "pp-7-10-hw", "name": "pp. 7-10", "topics": ["translations", "reflections"]}, {"id": "unit-3-test-review", "name": "Unit 3 Test Review (Nov 23)", "topics": ["translations", "reflections", "rotations", "compositions", "dilations"]}, {"id": "rotations-pp-11-14", "name": "Rotations pp. 11-14", "topics": ["rotations"]}, {"id": "pp-15-20-hw", "name": "pp. 15-20", "topics": ["compositions"]}, {"id": "dilations-pp-7-8", "name": "Dilations pp. 7-8", "topics": ["dilations"]}, {"id": "triangles-packet-pp-1-2", "name": "First Two Pages of Triangle Packet", "topics": ["classifying-triangles"]}, {"id": "triangles-packet-pp-3-4", "name": "Triangle Packet pp. 3-4", "topics": ["triangle-angle-sum"]}], "currentUnit": "4"};
 // ---- topic: parallel-transversals ----
 // Parallel lines cut by a transversal — angle relationships + algebra.
 // Original, procedurally generated. Unit 2: Lines & Intro to Proof.
@@ -1563,6 +1563,1037 @@ registerTopic({
       step('Line l is perpendicular to transversal t, and line m is perpendicular to transversal t.', 'Given'),
       step('Line l is parallel to line m.', 'Lines Perpendicular to the Same Line Theorem')
     ]};
+  }
+});
+
+// ---- topic: classifying-triangles ----
+// Classifying Triangles: naming a triangle by its sides (scalene /
+// isosceles / equilateral) and by its angles (acute / right / obtuse /
+// equiangular), and picking the single best description that combines
+// both. The class started Unit 4 (Triangles & Congruence) Nov 24 — the
+// first homework is pp. 1-2 of the triangle packet: classify pictured
+// triangles by side and angle type, then give the best description.
+// Original, procedurally generated. Unit 4.
+registerTopic({
+  id: 'classifying-triangles',
+  name: 'Classifying Triangles',
+  tag: 'TRIANGLE',
+  units: ['4'],
+  added: '2026-11-24',
+  assignments: ['triangles-packet-pp-1-2'],
+  vocab: [
+    { f: 'Scalene triangle', b: 'A triangle with all three sides different lengths. No two sides match, and no two angles match either.' },
+    { f: 'Isosceles triangle', b: 'A triangle with exactly two sides of equal length. The angles opposite those two equal sides are equal too — those are the base angles.' },
+    { f: 'Equilateral triangle', b: 'A triangle with all three sides equal. It is also equiangular: every angle measures 60°.' },
+    { f: 'Acute triangle', b: 'A triangle in which all three angles are less than 90°. Every angle is sharp.' },
+    { f: 'Right triangle', b: 'A triangle with one angle that measures exactly 90°. The side opposite the right angle is the hypotenuse.' },
+    { f: 'Obtuse triangle', b: 'A triangle with one angle greater than 90°. A triangle can have at most one obtuse angle.' },
+    { f: 'Equiangular triangle', b: 'A triangle with all three angles equal. Each one measures 60°, so an equiangular triangle is also equilateral.' },
+    { f: 'Best description', b: 'The single most specific name for a triangle, combining its side type and its angle type — for example, "isosceles right triangle" says more than just "isosceles" or just "right".' }
+  ],
+  recap: {
+    title: 'Classifying Triangles: Sides and Angles',
+    intro: 'Every triangle gets two kinds of names: one from its sides and one from its angles. The side name tells you how the three lengths compare; the angle name tells you how big the angles are. A triangle can carry both at once — an isosceles triangle can also be a right triangle — and the best description combines the two.',
+    steps: [
+      {
+        h: 'Classify by sides: scalene, isosceles, or equilateral',
+        body: 'Look at the three side lengths. If all three are different, the triangle is scalene. If exactly two are equal, it is isosceles — the equal sides meet at the vertex angle, and the angles opposite them (the base angles) are equal. If all three are equal, it is equilateral. Every triangle falls into exactly one of these three by its sides.',
+        ex: [
+          'Sides 4, 7, 9: all different, so the triangle is scalene.',
+          'Sides 5, 5, 8: two sides equal, so the triangle is isosceles.',
+          'Sides 6, 6, 6: all three equal, so the triangle is equilateral.',
+          'An equilateral triangle is not isosceles — the packet treats the three side names as separate categories.'
+        ]
+      },
+      {
+        h: 'Classify by angles: acute, right, obtuse, or equiangular',
+        body: 'Look at the three angle measures. If all three are less than 90°, the triangle is acute. If one angle is exactly 90°, it is a right triangle. If one angle is greater than 90°, it is obtuse — and a triangle can have at most one obtuse angle, because the angles add to 180°. If all three angles are 60°, the triangle is equiangular, which also makes it equilateral.',
+        ex: [
+          'Angles 50°, 60°, 70°: all under 90°, so the triangle is acute.',
+          'Angles 35°, 55°, 90°: one angle is 90°, so the triangle is right.',
+          'Angles 30°, 40°, 110°: one angle is over 90°, so the triangle is obtuse.',
+          'Angles 60°, 60°, 60°: all equal, so the triangle is equiangular.'
+        ]
+      },
+      {
+        h: 'A triangle can have more than one name — check both lists',
+        body: 'The side name and the angle name are independent: a triangle is one thing by its sides and another by its angles, and both names apply at the same time. An isosceles triangle can be acute, right, or obtuse. A scalene triangle can be acute, right, or obtuse too. The only fixed pair is equilateral and equiangular — they always go together, because equal sides force equal angles and equal angles force equal sides.',
+        ex: [
+          'A triangle with sides 5, 5, 7 and a 90° angle is both isosceles and right.',
+          'A triangle with sides 4, 7, 9 and angles 30°, 40°, 110° is both scalene and obtuse.',
+          'Every equilateral triangle is equiangular, and every equiangular triangle is equilateral.',
+          'No triangle is both right and obtuse — the angles would add to more than 180°.'
+        ]
+      },
+      {
+        h: 'Best description: combine the side name and the angle name',
+        body: 'When a problem asks for the best description, give the most specific name: the side type first, then the angle type. "Isosceles right triangle" beats just "isosceles" or just "right" because it says both things at once. Work out the side name, work out the angle name, then put them together — and if the triangle is equilateral, that one word already says it all, since it is automatically equiangular.',
+        ex: [
+          'Two equal sides and a 90° angle: the best description is "isosceles right triangle".',
+          'All sides different and a 110° angle: the best description is "scalene obtuse triangle".',
+          'Three equal sides: the best description is "equilateral triangle" — no angle word needed.',
+          'Two equal sides and all angles under 90°: the best description is "isosceles acute triangle".'
+        ]
+      }
+    ]
+  },
+  generate: function(){
+    const fmtSides = (a, b, c) => `${a} cm, ${b} cm, ${c} cm`;
+    const fmtAngles = (a, b, c) => `${a}°, ${b}°, ${c}°`;
+    const scalene = () => {
+      let a, b, c;
+      do { a = R(3, 12); b = R(3, 12); c = R(3, 12); } while (!(a < b && b < c && a + b > c));
+      return [a, b, c];
+    };
+    const isos = () => {
+      let a, b;
+      do { a = R(3, 10); b = R(3, 12); } while (a === b || 2 * a <= b);
+      return [a, a, b];
+    };
+    const equil = () => { const a = R(3, 12); return [a, a, a]; };
+    const rightAngles = () => { const a = R(20, 70); return [a, 90 - a, 90]; };
+    const obtuseAngles = () => {
+      let o, a, b;
+      do { o = R(95, 150); a = R(10, 170 - o); b = 180 - o - a; } while (b <= 0 || a === b);
+      return [a, b, o];
+    };
+    const acuteAngles = () => {
+      let a, b, c;
+      do { a = R(30, 75); b = R(30, 75); c = 180 - a - b; } while (c <= 0 || c >= 90 || a === b || a === c || b === c);
+      return [a, b, c];
+    };
+    const equiAngles = () => [60, 60, 60];
+    const bySides = (t) => t[0] === t[1] && t[1] === t[2] ? 'Equilateral' : (t[0] === t[1] || t[1] === t[2] || t[0] === t[2] ? 'Isosceles' : 'Scalene');
+    const byAngles = (t) => {
+      if (t[0] === 60 && t[1] === 60 && t[2] === 60) return 'Equiangular';
+      if (t.includes(90)) return 'Right';
+      if (t.some((x) => x > 90)) return 'Obtuse';
+      return 'Acute';
+    };
+    const v = R(0, 5);
+
+    if (v === 0) {
+      // ---- flavor 1: which of these triangles is isosceles? ----
+      const t = isos();
+      const correct = fmtSides(t[0], t[1], t[2]);
+      const seen = new Set([correct]);
+      const ds = [];
+      while (ds.length < 3) {
+        const s = scalene();
+        const str = fmtSides(s[0], s[1], s[2]);
+        if (!seen.has(str)) { seen.add(str); ds.push(str); }
+      }
+      const q = mkQ('TRIANGLE',
+        'Which of these triangles is isosceles? The side lengths are given in centimeters.',
+        correct, ds);
+      q.work = [
+        { t: 'An isosceles triangle has exactly two sides of equal length.', why: 'Isosceles: exactly two equal sides' },
+        { t: `The other choices all have three different side lengths, so they are scalene.` },
+        { t: `The isosceles triangle has sides ${correct} — two sides are equal.` }
+      ];
+      return q;
+    }
+
+    if (v === 1) {
+      // ---- flavor 2: which of these triangles is scalene? ----
+      const t = scalene();
+      const correct = fmtSides(t[0], t[1], t[2]);
+      const seen = new Set([correct]);
+      const ds = [];
+      while (ds.length < 3) {
+        const s = isos();
+        const str = fmtSides(s[0], s[1], s[2]);
+        if (!seen.has(str)) { seen.add(str); ds.push(str); }
+      }
+      const q = mkQ('TRIANGLE',
+        'Which of these triangles is scalene? The side lengths are given in centimeters.',
+        correct, ds);
+      q.work = [
+        { t: 'A scalene triangle has all three sides different lengths.', why: 'Scalene: no two sides equal' },
+        { t: `The other choices each have two sides of equal length, so they are isosceles.` },
+        { t: `The scalene triangle has sides ${correct} — all three lengths are different.` }
+      ];
+      return q;
+    }
+
+    if (v === 2) {
+      // ---- flavor 3: which of these triangles is equilateral? ----
+      const t = equil();
+      const correct = fmtSides(t[0], t[1], t[2]);
+      const seen = new Set([correct]);
+      const ds = [];
+      while (ds.length < 3) {
+        const s = isos();
+        const str = fmtSides(s[0], s[1], s[2]);
+        if (!seen.has(str)) { seen.add(str); ds.push(str); }
+      }
+      const q = mkQ('TRIANGLE',
+        'Which of these triangles is equilateral? The side lengths are given in centimeters.',
+        correct, ds);
+      q.work = [
+        { t: 'An equilateral triangle has all three sides equal.', why: 'Equilateral: all three sides equal' },
+        { t: `The other choices each have exactly two sides of equal length, so they are isosceles, not equilateral.` },
+        { t: `The equilateral triangle has sides ${correct} — all three are equal.` }
+      ];
+      return q;
+    }
+
+    if (v === 3) {
+      // ---- flavor 4: which of these triangles is a right / obtuse / acute / equiangular triangle? ----
+      const sub = pick(['Right', 'Obtuse', 'Acute', 'Equiangular']);
+      const makers = { Right: rightAngles, Obtuse: obtuseAngles, Acute: acuteAngles, Equiangular: equiAngles };
+      const t = makers[sub]();
+      const correct = fmtAngles(t[0], t[1], t[2]);
+      const ds = ['Right', 'Obtuse', 'Acute', 'Equiangular'].filter((x) => x !== sub)
+        .map((x) => { const u = makers[x](); return fmtAngles(u[0], u[1], u[2]); });
+      const q = mkQ('TRIANGLE',
+        `Which of these triangles is ${sub === 'Right' ? 'a' : 'an'} ${sub.toLowerCase()} triangle? The angle measures are given in degrees.`,
+        correct, ds);
+      const how = sub === 'Right' ? 'one angle is exactly 90°'
+        : sub === 'Obtuse' ? 'one angle is greater than 90°'
+        : sub === 'Acute' ? 'all three angles are less than 90°'
+        : 'all three angles are 60°';
+      q.work = [
+        { t: `A ${sub.toLowerCase()} triangle is one where ${how}.`, why: `${sub}: ${how}` },
+        { t: `Check each choice against that rule.` },
+        { t: `The ${sub.toLowerCase()} triangle has angles ${correct}.` }
+      ];
+      return q;
+    }
+
+    if (v === 4) {
+      // ---- flavor 5: classify by angles from three given angles ----
+      const sub = pick(['Right', 'Obtuse', 'Acute']);
+      const makers = { Right: rightAngles, Obtuse: obtuseAngles, Acute: acuteAngles };
+      const t = makers[sub]();
+      const q = mkQ('TRIANGLE',
+        `A triangle has angles ${fmtAngles(t[0], t[1], t[2]).replace(/, ([^,]*)$/, ', and $1')}. What kind of triangle is it by its angles?`,
+        sub,
+        ['Right', 'Acute', 'Obtuse', 'Equiangular'].filter((x) => x !== sub));
+      const how = sub === 'Right' ? 'One angle is exactly 90°.'
+        : sub === 'Obtuse' ? `One angle, ${Math.max(t[0], t[1], t[2])}°, is greater than 90°.`
+        : 'All three angles are less than 90°.';
+      q.work = [
+        { t: `The angles are ${fmtAngles(t[0], t[1], t[2])}. ${how}`, why: `${sub} triangle: ${how}` },
+        { t: `The triangle is ${sub === 'Right' ? 'a' : 'an'} ${sub.toLowerCase()} triangle.` }
+      ];
+      return q;
+    }
+
+    // ---- flavor 6: best description from a verbal description ----
+    const pool = [
+      { desc: 'two sides of equal length and one angle that measures 90°', ans: 'Isosceles right triangle' },
+      { desc: 'two sides of equal length and all three angles less than 90°', ans: 'Isosceles acute triangle' },
+      { desc: 'three sides of different lengths and one angle that measures 110°', ans: 'Scalene obtuse triangle' },
+      { desc: 'three sides of equal length', ans: 'Equilateral triangle' },
+      { desc: 'three sides of different lengths and one angle that measures 90°', ans: 'Scalene right triangle' },
+      { desc: 'two sides of equal length and one angle that measures 120°', ans: 'Isosceles obtuse triangle' }
+    ];
+    const entry = pick(pool);
+    const q = mkQ('TRIANGLE',
+      `A triangle has ${entry.desc}. What is the best description of the triangle?`,
+      entry.ans,
+      shuffle(pool.filter((p) => p.ans !== entry.ans).map((p) => p.ans)).slice(0, 3));
+    const sideWord = entry.ans.startsWith('Isosceles') ? 'two sides equal' : entry.ans.startsWith('Scalene') ? 'all sides different' : 'all sides equal';
+    const angleWord = entry.ans.endsWith('right triangle') ? 'a 90° angle' : entry.ans.endsWith('acute triangle') ? 'all angles under 90°' : entry.ans.endsWith('obtuse triangle') ? 'an angle over 90°' : 'all angles 60°';
+    q.work = [
+      { t: `Sides: ${sideWord}. Angles: ${angleWord}.` },
+      { t: 'The best description combines the side name and the angle name.', why: 'Best description = side type + angle type' },
+      { t: `Best description: ${entry.ans}` }
+    ];
+    return q;
+  }
+});
+
+// ---- topic: triangle-angle-sum ----
+// Triangle Angle Sum: the angles of a triangle add to 180° — finding a
+// missing angle, solving for x when the angles are given in terms of x,
+// and using the exterior angle (equal to the sum of the two remote
+// interior angles), including the isosceles case where the exterior
+// angle at the vertex splits evenly between the base angles. The class
+// started Unit 4 (Triangles & Congruence) Nov 24; pp. 3-4 of the
+// triangle packet are angle-sum algebra and the Triangle-Sum Theorem.
+// Original, procedurally generated. Unit 4.
+registerTopic({
+  id: 'triangle-angle-sum',
+  name: 'Triangle Angle Sum',
+  tag: 'TRIANGLE',
+  units: ['4'],
+  added: '2026-11-24',
+  assignments: ['triangles-packet-pp-3-4'],
+  vocab: [
+    { f: 'Triangle Angle-Sum Theorem', b: 'The three interior angles of any triangle add up to 180°. If you know two angles, the third is 180° minus their sum.' },
+    { f: 'Exterior angle', b: 'An angle formed outside a triangle by extending one of its sides. It sits next to an interior angle on a straight line, so the two add to 180°.' },
+    { f: 'Remote interior angles', b: 'For an exterior angle, the two interior angles of the triangle that are not next to it. The exterior angle equals their sum.' },
+    { f: 'Exterior Angle Theorem', b: 'The measure of an exterior angle of a triangle equals the sum of the measures of its two remote interior angles.' },
+    { f: 'Vertex angle', b: 'In an isosceles triangle, the angle between the two equal sides. It sits opposite the base.' },
+    { f: 'Base angles', b: 'In an isosceles triangle, the two angles opposite the equal sides. They are always equal to each other.' }
+  ],
+  recap: {
+    title: 'Triangle Angle Sum: The Angles Always Add to 180°',
+    intro: 'Every triangle, no matter its shape, has interior angles that add to exactly 180°. That one fact unlocks the whole packet: a missing angle is 180° minus the two you know, angles written in terms of x give you an equation to solve, and an exterior angle is just the sum of the two angles far away from it.',
+    steps: [
+      {
+        h: 'The angles of a triangle always add to 180° — find a missing angle by subtracting',
+        body: 'Add the two angles you know, then subtract that sum from 180°. What is left is the third angle. This works for every triangle: acute, right, obtuse, scalene, isosceles — the sum is always 180°, so the missing angle is always 180° minus the rest. If you are given an angle in terms of x instead of a number, the same idea gives you an equation: the three expressions add to 180°.',
+        ex: [
+          'Angles 50° and 70°: the third angle is 180° − (50° + 70°) = 60°.',
+          'Angles 90° and 35°: the third angle is 180° − 125° = 55°.',
+          'Angles x°, 2x°, and 3x°: x + 2x + 3x = 180°, so 6x = 180° and x = 30°.'
+        ]
+      },
+      {
+        h: 'Angles in terms of x: write the sum equation, then solve for x',
+        body: 'When the angles are written with x, add the three expressions and set the total equal to 180°. Combine the x terms first, move the plain numbers to the other side, then divide. Once you have x, plug it back into each expression to get the three angle measures — and check that they really do add to 180°. The classic mistake is stopping at x when the question asked for an angle, or the other way round.',
+        ex: [
+          'Angles x°, x + 20°, and 2x°: x + (x + 20°) + 2x° = 180°, so 4x = 160° and x = 40°.',
+          'With x = 40°, the angles are 40°, 60°, and 80° — and 40 + 60 + 80 = 180, so it checks out.',
+          'Angles x°, x + 10°, and x + 20°: 3x + 30° = 180°, so x = 50° and the angles are 50°, 60°, 70°.'
+        ]
+      },
+      {
+        h: 'An exterior angle equals the sum of the two remote interior angles',
+        body: 'Extend one side of a triangle and you make an exterior angle at that vertex. That exterior angle is not random: it equals the sum of the two interior angles that are not next to it — the remote interior angles. That is often faster than finding the third angle first: if the two known angles are 50° and 70°, the exterior angle at the third vertex is 50° + 70° = 120°, no subtraction needed. The exterior angle and the interior angle at the same vertex are supplementary — they add to 180° — which is the same fact from the other side.',
+        ex: [
+          'Two angles are 50° and 70°: the exterior angle at the third vertex is 50° + 70° = 120°.',
+          'The third interior angle is 60°, and 60° + 120° = 180° — the exterior and interior angles at one vertex are supplementary.',
+          'If an exterior angle is 135°, the two remote interior angles add to 135°.'
+        ]
+      },
+      {
+        h: 'Isosceles triangles: the base angles are equal, so an exterior angle at the vertex splits evenly',
+        body: 'In an isosceles triangle the two base angles are equal. If the exterior angle at the vertex is given, the Exterior Angle Theorem says it equals the sum of the two remote interior angles — which are the two base angles. Since the base angles are equal, each one is half the exterior angle. Or work from the inside: the vertex angle is 180° minus the exterior angle, and each base angle is half of what is left.',
+        ex: [
+          'Exterior angle at the vertex is 110°: each base angle is 110° ÷ 2 = 55°.',
+          'The vertex angle itself is 180° − 110° = 70°, and (180° − 70°) ÷ 2 = 55° — the same answer.',
+          'Exterior angle at the vertex is 140°: each base angle is 70°, and the vertex angle is 40°.'
+        ]
+      }
+    ]
+  },
+  generate: function(){
+    const FAMS = [
+      { parts: ['x', '2x', '3x'], coeffs: [1, 2, 3], consts: [0, 0, 0] },
+      { parts: ['x', 'x + 20', '2x'], coeffs: [1, 1, 2], consts: [0, 20, 0] },
+      { parts: ['x', 'x + 10', 'x + 20'], coeffs: [1, 1, 1], consts: [0, 10, 20] },
+      { parts: ['2x', '2x', 'x'], coeffs: [2, 2, 1], consts: [0, 0, 0] },
+      { parts: ['x', 'x + 30', '2x + 10'], coeffs: [1, 1, 2], consts: [0, 30, 10] },
+      { parts: ['3x', 'x', 'x + 30'], coeffs: [3, 1, 1], consts: [0, 0, 30] }
+    ];
+    const famX = (f) => (180 - (f.consts[0] + f.consts[1] + f.consts[2])) / (f.coeffs[0] + f.coeffs[1] + f.coeffs[2]);
+    const famAngles = (f, x) => [f.coeffs[0] * x + f.consts[0], f.coeffs[1] * x + f.consts[1], f.coeffs[2] * x + f.consts[2]];
+    const fmtParts = (f) => `${f.parts[0]}°, ${f.parts[1]}°, and ${f.parts[2]}°`;
+    const pickDistractors = (ans, pool) => {
+      const out = [];
+      for (const c of shuffle(pool)) {
+        if (out.length >= 3) break;
+        if (c !== ans && !out.includes(c)) out.push(c);
+      }
+      return out;
+    };
+    const v = R(0, 4);
+
+    if (v === 0) {
+      // ---- flavor 1: given two angles, find the third ----
+      let a, b, third;
+      do {
+        a = R(25, 80);
+        b = R(25, 180 - a - 20);
+        third = 180 - a - b;
+      } while (a === b || a + b === 90 || new Set([third, a + b, 180 - a, 180 - b]).size < 4);
+      const ans = `${third}°`;
+      const q = mkQ('TRIANGLE',
+        `Two angles of a triangle measure ${a}° and ${b}°. What is the measure of the third angle?`,
+        ans,
+        [`${a + b}°`, `${180 - a}°`, `${180 - b}°`]);
+      q.work = [
+        { t: 'The angles of a triangle add to 180°.', why: 'Triangle Angle-Sum Theorem' },
+        { t: `${a}° + ${b}° = ${a + b}°`, op: 'add the two known angles' },
+        { t: `180° − ${a + b}° = ${third}°`, op: 'subtract from 180°' },
+        { t: `The third angle measures ${third}°` }
+      ];
+      return q;
+    }
+
+    if (v === 1) {
+      // ---- flavor 2: angles in terms of x — find x ----
+      const f = pick(FAMS);
+      const x = famX(f);
+      const ans = String(x);
+      const q = mkQ('TRIANGLE',
+        `The angles of a triangle measure ${fmtParts(f)}. What is the value of x?`,
+        ans,
+        pickDistractors(ans, [String(x + 10), String(x - 10), String(x + 5), String(x - 5), String(2 * x), String(x + 20), String(x + 30), '45', '60']));
+      const angles = famAngles(f, x);
+      q.work = [
+        { t: `The three angles add to 180°: ${f.parts[0]} + ${f.parts[1]} + ${f.parts[2]} = 180°`, why: 'Triangle Angle-Sum Theorem' },
+        { t: `${f.coeffs[0] + f.coeffs[1] + f.coeffs[2]}x${f.consts[0] + f.consts[1] + f.consts[2] === 0 ? '' : ' + ' + (f.consts[0] + f.consts[1] + f.consts[2])} = 180`, op: 'combine like terms' },
+        { t: `x = ${x}`, op: 'solve for x' },
+        { t: `Check: the angles are ${angles[0]}°, ${angles[1]}°, and ${angles[2]}°, which add to 180°. x = ${x}` }
+      ];
+      return q;
+    }
+
+    if (v === 2) {
+      // ---- flavor 3: exterior angle at the third vertex ----
+      let a, b, ext, third;
+      do {
+        a = R(30, 80);
+        b = R(30, 180 - a - 30);
+        ext = a + b;
+        third = 180 - ext;
+      } while (a === b || ext === 90 || new Set([ext, third, ext - 10, ext + 10]).size < 4);
+      const ans = `${ext}°`;
+      const q = mkQ('TRIANGLE',
+        `Two angles of a triangle measure ${a}° and ${b}°. What is the measure of the exterior angle at the third vertex?`,
+        ans,
+        pickDistractors(ans, [`${third}°`, `${ext - 10}°`, `${ext + 10}°`, `${ext - 15}°`, `${ext + 15}°`, '90°', '100°']));
+      q.work = [
+        { t: 'An exterior angle equals the sum of the two remote interior angles.', why: 'Exterior Angle Theorem' },
+        { t: `The two remote interior angles are ${a}° and ${b}°.`, op: 'identify the remote angles' },
+        { t: `${a}° + ${b}° = ${ext}°`, op: 'add the remote angles' },
+        { t: `The exterior angle measures ${ext}°` }
+      ];
+      return q;
+    }
+
+    if (v === 3) {
+      // ---- flavor 4: isosceles triangle, exterior angle at the vertex — each base angle ----
+      const e = pick([100, 110, 120, 130, 140, 150, 160]);
+      const base = e / 2;
+      const vertex = 180 - e;
+      const ans = `${base}°`;
+      const q = mkQ('TRIANGLE',
+        `The exterior angle at the vertex angle of an isosceles triangle measures ${e}°. What is the measure of each base angle?`,
+        ans,
+        pickDistractors(ans, [`${vertex}°`, `${e}°`, `${base + 10}°`, `${base - 10}°`, '90°', '70°', '45°']));
+      q.work = [
+        { t: 'An exterior angle equals the sum of its two remote interior angles — here, the two base angles.', why: 'Exterior Angle Theorem' },
+        { t: `The two base angles add to ${e}°, and in an isosceles triangle the base angles are equal.`, why: 'Base angles of an isosceles triangle are equal' },
+        { t: `Each base angle = ${e}° ÷ 2 = ${base}°`, op: 'divide by 2' },
+        { t: `Each base angle measures ${base}°` }
+      ];
+      return q;
+    }
+
+    // ---- flavor 5: angles in terms of x — find the largest angle ----
+    const f = pick(FAMS);
+    const x = famX(f);
+    const angles = famAngles(f, x);
+    const largest = Math.max(angles[0], angles[1], angles[2]);
+    const ans = `${largest}°`;
+    const q = mkQ('TRIANGLE',
+      `The angles of a triangle measure ${fmtParts(f)}. What is the measure of the largest angle?`,
+      ans,
+      pickDistractors(ans, angles.filter((a) => a !== largest).map((a) => `${a}°`).concat([`${largest + 10}°`, `${largest - 10}°`, `${180 - largest}°`])));
+    const li = angles.indexOf(largest);
+    q.work = [
+      { t: `The three angles add to 180°: ${f.parts[0]} + ${f.parts[1]} + ${f.parts[2]} = 180°`, why: 'Triangle Angle-Sum Theorem' },
+      { t: `Solving gives x = ${x}`, op: 'solve for x' },
+      { t: `The angles are ${angles[0]}°, ${angles[1]}°, and ${angles[2]}° — the largest is ${f.parts[li]} = ${largest}°`, op: 'plug x back in' },
+      { t: `The largest angle measures ${largest}°` }
+    ];
+    return q;
+  }
+});
+
+// ---- topic: midpoint ----
+// Midpoint of a segment from two endpoints.
+registerTopic({
+  id: 'midpoint',
+  name: 'Midpoint Formula',
+  tag: 'MIDPOINT',
+  units: ['1B'],
+  added: '2026-10-07',
+  assignments: ['midpoint-distance-hw', 'unit-1b-review-packet'],
+  recap: {
+    title: 'Midpoint Formula',
+    intro: 'The midpoint of a segment is the point exactly halfway between its endpoints. To find it, average the x-coordinates and average the y-coordinates.',
+    steps: [
+      {
+        h: 'The formula',
+        body: 'Midpoint = ((x1+x2)/2, (y1+y2)/2). Add the two x-coordinates and divide by 2; do the same for the y-coordinates.',
+        ex: [
+          'Find the midpoint of (1, 3) and (5, 7):',
+          'x: (1 + 5) / 2 = 3',
+          'y: (3 + 7) / 2 = 5',
+          'Midpoint: (3, 5)'
+        ]
+      },
+      {
+        h: 'Watch the signs',
+        body: 'Keep negative signs glued to their numbers. -2 and 6 average to 2, not -4 — the sign matters more than the digits.',
+        ex: [
+          'Endpoints (-2, 8) and (6, -4):',
+          'x: (-2 + 6) / 2 = 2',
+          'y: (8 + (-4)) / 2 = 2',
+          'Midpoint: (2, 2)'
+        ]
+      },
+      {
+        h: 'Halves are fine',
+        body: 'If a coordinate sum is odd, the midpoint has a .5 in it. Do not round — a half is an exact answer.',
+        ex: [
+          'Endpoints (1, 2) and (4, 5):',
+          'x: (1 + 4) / 2 = 2.5',
+          'y: (2 + 5) / 2 = 3.5',
+          'Midpoint: (2.5, 3.5)'
+        ]
+      }
+    ]
+  },
+  vocab: [
+    { f: 'Midpoint', b: 'The point exactly halfway between a segment\u2019s endpoints — it splits the segment into two equal pieces.' },
+    { f: 'Endpoint', b: 'One of the two points where a segment ends.' },
+    { f: 'Segment bisector', b: 'A point, line, or ray that cuts a segment into two congruent pieces by passing through its midpoint.' },
+    { f: 'Average', b: 'Add the values and divide by how many there are. A midpoint is just the average of the endpoints, coordinate by coordinate.' }
+  ],
+  generate: function(){
+    const x1=R(-10,10),y1=R(-10,10),x2=R(-10,10),y2=R(-10,10);
+    const mx=(x1+x2)/2,my=(y1+y2)/2;
+    const q=mkQ('MIDPOINT',`Find the midpoint of the segment with endpoints ${PT(x1,y1)} and ${PT(x2,y2)}.`,PT(mx,my),
+      [PT(x1+x2,y1+y2),PT((x1-x2)/2,(y1-y2)/2),PT(mx+1,my),PT(mx,my-1),PT(-mx,my),PT(mx+2,my+2)]);
+    q.work=[
+      {t:'Midpoint = ((x₁ + x₂)/2, (y₁ + y₂)/2)', why:'Midpoint formula'},
+      {t:`x: (${x1} + ${x2}) / 2 = ${x1+x2} / 2 = ${mx}`, op:'add, then ÷ 2'},
+      {t:`y: (${y1} + ${y2}) / 2 = ${y1+y2} / 2 = ${my}`, op:'add, then ÷ 2'},
+      `Midpoint: ${PT(mx,my)}`
+    ];
+    return q;
+  }
+});
+
+// ---- topic: distance ----
+// Exact distance between two points (integer answers via Pythagorean triples).
+registerTopic({
+  id: 'distance',
+  name: 'Distance Formula',
+  tag: 'DISTANCE',
+  units: ['1B'],
+  added: '2026-10-07',
+  assignments: ['midpoint-distance-hw', 'unit-1b-review-packet'],
+  recap: {
+    title: 'Distance Formula',
+    intro: 'The distance between two points is the length of the segment joining them. The formula comes straight from the Pythagorean theorem.',
+    steps: [
+      {
+        h: 'The formula',
+        body: 'd = sqrt((x2-x1)^2 + (y2-y1)^2). The horizontal and vertical gaps are the legs of a right triangle, and the segment is the hypotenuse.',
+        ex: [
+          'Distance between (1, 2) and (4, 6):',
+          'dx = 4 - 1 = 3,  dy = 6 - 2 = 4',
+          'd = sqrt(3^2 + 4^2) = sqrt(9 + 16)',
+          'd = sqrt(25) = 5'
+        ]
+      },
+      {
+        h: 'Order does not matter',
+        body: 'Subtract in either direction — the squares erase the signs, because (x1-x2)^2 equals (x2-x1)^2.',
+        ex: [
+          'Distance between (5, 1) and (2, 5):',
+          'dx = 5 - 2 = 3,  dy = 1 - 5 = -4',
+          'd = sqrt(3^2 + (-4)^2) = sqrt(9 + 16)',
+          'd = 5'
+        ]
+      },
+      {
+        h: 'Exact answers',
+        body: 'If the sum is not a perfect square, leave it as a simplified radical. Do not round unless the problem asks for a decimal.',
+        ex: [
+          '(0, 0) and (3, 4) give an exact 5.',
+          '(0, 0) and (2, 3): d = sqrt(4 + 9) = sqrt(13)',
+          'sqrt(13) cannot simplify — it stays as sqrt(13).'
+        ]
+      }
+    ]
+  },
+  generate: function(){
+    const TRIP=[[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15],[7,24,25],[12,16,20],[20,21,29]];
+    const t=pick(TRIP),dx=t[0]*pick([1,-1]),dy=t[1]*pick([1,-1]),h=t[2];
+    const x1=R(-8,8),y1=R(-8,8),x2=x1+dx,y2=y1+dy;
+    const q=mkQ('DISTANCE',`Find the exact distance between ${PT(x1,y1)} and ${PT(x2,y2)}.`,String(h),
+      [String(Math.abs(dx)+Math.abs(dy)),String(Math.abs(Math.abs(dx)-Math.abs(dy))),String(h+1),String(h-1),String(h+2),String(2*h)]);
+    q.work=[
+      {t:'d = √((x₂ − x₁)² + (y₂ − y₁)²)', why:'Distance formula'},
+      {t:`d = √((${x2} − ${x1})² + (${y2} − ${y1})²)`, op:'plug in the points'},
+      {t:`d = √(${dx}² + ${dy}²) = √(${dx*dx} + ${dy*dy})`, op:'subtract, then square'},
+      {t:`d = √${dx*dx+dy*dy} = ${h}`, op:'add, then take the root'}
+    ];
+    return q;
+  }
+});
+
+// ---- topic: missing-endpoint ----
+// Find the missing endpoint given the midpoint and one endpoint.
+registerTopic({
+  id: 'missing-endpoint',
+  name: 'Missing Endpoint',
+  tag: 'MIDPOINT',
+  units: ['1B'],
+  added: '2026-10-07',
+  assignments: ['midpoint-distance-hw', 'unit-1b-review-packet'],
+  recap: {
+    title: 'Finding a Missing Endpoint',
+    intro: 'If you know the midpoint M and one endpoint R, you can find the other endpoint S. The midpoint is the average, so reverse it by doubling.',
+    steps: [
+      {
+        h: 'The doubling trick',
+        body: 'S = 2M - R. Double the midpoint\u2019s coordinates, then subtract the known endpoint.',
+        ex: [
+          'M = (4, 5) and R = (1, 2). Find S:',
+          'S = (2*4 - 1, 2*5 - 2)',
+          'S = (8 - 1, 10 - 2)',
+          'S = (7, 8)'
+        ]
+      },
+      {
+        h: 'Check your work',
+        body: 'The midpoint of R and your answer should equal M. A ten-second sanity check before moving on.',
+        ex: [
+          'Check: ((1 + 7)/2, (2 + 8)/2)',
+          '= (8/2, 10/2) = (4, 5)',
+          'That matches M. Correct.'
+        ]
+      },
+      {
+        h: 'Works with negatives too',
+        body: 'Same trick, just keep the signs straight: subtracting a negative becomes addition.',
+        ex: [
+          'M = (-3, 1) and R = (2, -5). Find S:',
+          'S = (2*(-3) - 2, 2*1 - (-5))',
+          'S = (-6 - 2, 2 + 5)',
+          'S = (-8, 7)'
+        ]
+      }
+    ]
+  },
+  generate: function(){
+    const mx=R(-8,8),my=R(-8,8),rx=R(-8,8),ry=R(-8,8);
+    const sx=2*mx-rx,sy=2*my-ry;
+    const q=mkQ('MIDPOINT',`M ${PT(mx,my)} is the midpoint of segment RS. R is ${PT(rx,ry)}. Find S.`,PT(sx,sy),
+      [PT(mx-rx,my-ry),PT(rx-mx,ry-my),PT(sx+2,sy),PT(sx,sy+2),PT(2*mx+rx,2*my+ry)]);
+    q.work=[
+      {t:'S = 2M − R', why:'Double the midpoint, subtract the known end'},
+      {t:`S = (2(${mx}) − ${rx}, 2(${my}) − ${ry})`, op:'plug in M and R'},
+      {t:`S = (${2*mx} − ${rx}, ${2*my} − ${ry})`, op:'multiply first'},
+      `S = ${PT(sx,sy)}`
+    ];
+    return q;
+  }
+});
+
+// ---- topic: partition ----
+// Partition a directed segment in a given ratio (integer coordinates by construction).
+registerTopic({
+  id: 'partition',
+  name: 'Partitioning a Segment',
+  tag: 'PARTITION',
+  units: ['1B'],
+  added: '2026-10-07',
+  assignments: ['partitioning-hw', 'unit-1b-review-packet'],
+  recap: {
+    title: 'Partitioning a Segment',
+    intro: 'A point can divide a segment in a ratio like 2:3. "AP:PB = 2:3" means the segment is cut into 2+3 = 5 equal parts, and P sits 2 parts from A.',
+    steps: [
+      {
+        h: 'The ratio rule',
+        body: 'If P partitions AB with AP:PB = a:b, then P is a/(a+b) of the way from A to B. Add the two parts to get the total.',
+        ex: [
+          'AP:PB = 2:3',
+          'Total parts: 2 + 3 = 5',
+          'P is 2/5 of the way from A to B.'
+        ]
+      },
+      {
+        h: 'Work each coordinate separately',
+        body: 'P = (x1 + (a/(a+b)) * (x2-x1), y1 + (a/(a+b)) * (y2-y1)). Start at A, then walk the fraction toward B.',
+        ex: [
+          'A = (0, 0), B = (10, 20), AP:PB = 1:3:',
+          'Total parts: 4, so P is 1/4 of the way from A.',
+          'x: 0 + (1/4)*10 = 2.5',
+          'y: 0 + (1/4)*20 = 5',
+          'P = (2.5, 5)'
+        ]
+      },
+      {
+        h: 'Direction matters',
+        body: 'Always start from A, the first letter named. Starting from B gives the mirror-image point — a different answer.',
+        ex: [
+          'A = (0, 0), B = (8, 8), AP:PB = 3:1:',
+          'P is 3/4 of the way from A: P = (6, 6).',
+          'Starting from B would give (2, 2) — wrong point.'
+        ]
+      }
+    ]
+  },
+  generate: function(){
+    const s=pick([2,3,4,5]),a=R(1,s-1),b=s-a;
+    const x1=R(-8,8),y1=R(-8,8);
+    let k1=R(-3,3),k2=R(-3,3);if(k1===0)k1=2;if(k2===0)k2=-2;
+    const vx=s*k1,vy=s*k2,x2=x1+vx,y2=y1+vy;
+    const px=x1+a*k1,py=y1+a*k2;
+    const q=mkQ('PARTITION',`Point P partitions directed segment AB — A${PT(x1,y1)}, B${PT(x2,y2)} — with AP:PB = ${a}:${b}. Find P.`,PT(px,py),
+      [PT(x1+b*k1,y1+b*k2),PT((x1+x2)/2,(y1+y2)/2),PT(px+1,py),PT(px,py+1),PT(x2,y2)]);
+    q.work=[
+      {t:`Total parts: ${a} + ${b} = ${s}`, op:'add the ratio parts'},
+      {t:`P is ${a}/${s} of the way from A to B.`},
+      {t:`Each part steps (${k1}, ${k2}) — the full jump (${vx}, ${vy}) split ${s} ways.`},
+      {t:`x: ${x1} + ${a} × ${k1} = ${px}`, op:`${a} parts from A`},
+      {t:`y: ${y1} + ${a} × ${k2} = ${py}`, op:`${a} parts from A`},
+      `P = ${PT(px,py)}`
+    ];
+    return q;
+  }
+});
+
+// ---- topic: seg-add ----
+// Segment addition: solve for x (constructed so the equation is never an identity).
+registerTopic({
+  id: 'seg-add',
+  name: 'Segments and Congruence',
+  tag: 'SEGMENTS',
+  units: ['1B'],
+  added: '2026-10-07',
+  assignments: ['segment-addition-hw', 'unit-1b-review-packet'],
+  recap: {
+    title: 'Segments and Congruence',
+    intro: 'If point S lies between R and T, the two smaller pieces add up to the whole: RS + ST = RT. That is the Segment Addition Postulate.',
+    steps: [
+      {
+        h: 'Set up the equation',
+        body: 'RS + ST = RT. Substitute the given expressions, combine like terms, then solve for x.',
+        ex: [
+          'RS = 2x + 1, ST = 3x - 4, RT = 19:',
+          '(2x + 1) + (3x - 4) = 19',
+          '5x - 3 = 19',
+          '5x = 22,  so x = 4.4'
+        ]
+      },
+      {
+        h: 'When RT has an x too',
+        body: 'Same idea, more bookkeeping: collect every x-term on one side and every constant on the other, then solve.',
+        ex: [
+          'RS = 2x + 1, ST = 3, RT = 4x - 2:',
+          '(2x + 1) + 3 = 4x - 2',
+          '2x + 4 = 4x - 2',
+          '6 = 2x,  so x = 3'
+        ]
+      },
+      {
+        h: 'Sanity-check the lengths',
+        body: 'Plug x back in: every segment length must be positive. A negative or zero length means something went wrong.',
+        ex: [
+          'x = 3 in the example above:',
+          'RS = 2(3) + 1 = 7,  ST = 3,  RT = 4(3) - 2 = 10',
+          '7 + 3 = 10. The pieces add up — correct.'
+        ]
+      }
+    ]
+  },
+  vocab: [
+    { f: 'Segment Addition Postulate', b: 'If S is between R and T, then RS + ST = RT — the pieces add up to the whole.' },
+    { f: 'Between', b: 'S is between R and T when S lies on segment RT, between its endpoints.' },
+    { f: 'Congruent segments', b: 'Segments with the same length. Equal lengths and congruent segments say the same thing two ways.' },
+    { f: 'Collinear', b: 'Points that all lie on the same straight line.' }
+  ],
+  generate: function(){
+    let x,a,b,c,d,e,f,rs,st,rt;
+    do{
+      x=R(2,9);a=R(2,9);c=R(2,9);e=R(2,9);
+      if(e===a+c)e+=1; // avoid identity: RS+ST must not equal RT for all x
+      b=R(-9,9);d=R(-9,9);
+      f=(a+c-e)*x+(b+d);
+      rs=a*x+b;st=c*x+d;rt=e*x+f;
+    }while(rs<=0||st<=0||rt<=0||b===0||d===0||f===0);
+    const q=`S is between R and T. RS = ${a}x${sgn(b)}, ST = ${c}x${sgn(d)}, RT = ${e}x${sgn(f)}. Solve for x.`;
+    const cd=[x+1,x-1,x+2,x-2].filter(v=>v>0&&v!==x).map(String);
+    const out=mkQ('SEGMENTS',q,String(x),cd);
+    const coef=a+c-e, rhs=f-(b+d);
+    out.work=[
+      {t:`(${a}x${sgn(b)}) + (${c}x${sgn(d)}) = ${e}x${sgn(f)}`, why:'Segment Addition Postulate'},
+      {t:`${a+c}x${sgn(b+d)} = ${e}x${sgn(f)}`, op:'combine like terms'},
+      {t:`${coef===1?'x':coef+'x'} = ${rhs}`, op:'x\u2019s to one side, numbers to the other'}
+    ];
+    if(coef!==1)out.work.push({t:`x = ${x}`, op:`\u00F7 ${coef} both sides`});
+    out.work.push({note:`Check: RS = ${rs}, ST = ${st}, RT = ${rt} — and ${rs} + ${st} = ${rt}. The pieces add to the whole.`});
+    return out;
+  }
+});
+
+// ---- topic: radicals ----
+// Simplify radicals to simplest k√m form.
+registerTopic({
+  id: 'radicals',
+  name: 'Simplifying Radicals',
+  tag: 'RADICALS',
+  units: ['1B'],
+  added: '2026-10-07',
+  assignments: ['radicals-review', 'unit-1b-review-packet'],
+  recap: {
+    title: 'Simplifying Radicals',
+    intro: 'A radical is in simplest form when the number under the root has no perfect-square factors left (other than 1).',
+    steps: [
+      {
+        h: 'Pull out the biggest square',
+        body: 'Factor the radicand: find the largest perfect square that divides it, take its square root out front, and leave the rest under the root.',
+        ex: [
+          'Simplify sqrt(48):',
+          '48 = 16 * 3, and 16 is a perfect square.',
+          'sqrt(48) = sqrt(16) * sqrt(3)',
+          '= 4*sqrt(3)'
+        ]
+      },
+      {
+        h: 'How to find the square',
+        body: 'Run through the perfect squares — 4, 9, 16, 25, 36 — and check which one divides your number. Or factor completely and pull out pairs.',
+        ex: [
+          'Simplify sqrt(72):',
+          '72 = 2*2*2*3*3  ->  pairs: (2*2) and (3*3)',
+          'Each pair contributes one factor outside: 2*3 = 6',
+          'One 2 is left inside: 6*sqrt(2)'
+        ]
+      },
+      {
+        h: 'Already simple stays simple',
+        body: 'If no perfect square divides the radicand, it is already in simplest form. Do not invent work.',
+        ex: [
+          'sqrt(13): no square divides 13 — it stays sqrt(13).',
+          'sqrt(30): no square divides 30 — it stays sqrt(30).',
+          'sqrt(20) = sqrt(4*5) = 2*sqrt(5).'
+        ]
+      }
+    ]
+  },
+  vocab: [
+    { f: 'Radical', b: 'An expression with a root sign, like √48. The whole expression is called a radical.' },
+    { f: 'Radicand', b: 'The number under the root sign. In √48, the radicand is 48.' },
+    { f: 'Perfect square', b: 'A number that is a whole number squared: 4, 9, 16, 25, 36, 49…' },
+    { f: 'Simplest form', b: 'A radical whose radicand has no perfect-square factors left (other than 1).' }
+  ],
+  generate: function(){
+    const SQF=[2,3,5,6,7,10,11,13];
+    const k=R(2,6),m=pick(SQF),n=k*k*m,cor=`${k}√${m}`;
+    const cd=[`${k+1}√${m}`,`${k}√${m+1}`,`${k-1}√${m}`,`${2*k}√${m}`,`${k}√${m+2}`];
+    for(let d=2;d<k;d++)if(k%d===0)cd.push(`${k/d}√${d*d*m}`);
+    const q=mkQ('RADICALS',`Simplify √${n}.`,cor,cd);
+    q.work=[
+      {t:`√${n} = √(${k*k} × ${m})`, why:`${k*k} is the biggest square factor`},
+      {t:`√${n} = √${k*k} × √${m}`, op:'split the root'},
+      {t:`√${n} = ${cor}`, op:`√${k*k} = ${k} comes out front`}
+    ];
+    return q;
+  }
+});
+
+// ---- topic: graphing ----
+// Graphing on the coordinate plane: quadrants, plotting points from the
+// origin, and reading coordinates. (Review guide for the Unit 1B test
+// lists "graphing" alongside segments, midpoint, distance, partitioning,
+// radicals.)
+registerTopic({
+  id: 'graphing',
+  name: 'Graphing on the Coordinate Plane',
+  tag: 'GRAPHING',
+  units: ['1B'],
+  added: '2026-10-08',
+  assignments: ['graphing-hw', 'unit-1b-review-packet'],
+  recap: {
+    title: 'Graphing on the Coordinate Plane',
+    intro: 'Every point is an address: the x-coordinate says how far left or right of the y-axis, the y-coordinate says how far above or below the x-axis.',
+    steps: [
+      {
+        h: 'Quadrants',
+        body: 'Right and up is Quadrant I, left and up is II, left and down is III, right and down is IV. Points sitting on an axis are not in any quadrant.',
+        ex: [
+          '(3, -2): right and down  ->  Quadrant IV',
+          '(-5, 1): left and up  ->  Quadrant II',
+          '(0, 4): on the y-axis  ->  no quadrant'
+        ]
+      },
+      {
+        h: 'Plotting from the origin',
+        body: 'Start at (0, 0). Move along x first — right for positive, left for negative — then up or down for y.',
+        ex: [
+          'Plot (-4, 3): from the origin, move 4 left, then 3 up.',
+          'Plot (5, -1): from the origin, move 5 right, then 1 down.'
+        ]
+      },
+      {
+        h: 'Reading coordinates',
+        body: 'x comes first, then y. The classic trap is swapping them: "3 right, 2 up" is (3, 2), not (2, 3).',
+        ex: [
+          '"4 units left of the y-axis and 6 above the x-axis":',
+          'Left of the y-axis means negative x: x = -4.',
+          'Above the x-axis means positive y: y = 6.',
+          'The point is (-4, 6).'
+        ]
+      }
+    ]
+  },
+  vocab: [
+    { f: 'Quadrant', b: 'One of the four regions of the coordinate plane, numbered I, II, III, IV counterclockwise from the top right.' },
+    { f: 'Origin', b: 'The point (0, 0) — where the x-axis and y-axis cross, and where every plot starts.' },
+    { f: 'x-coordinate', b: 'The first number in a point: how far right (positive) or left (negative) of the y-axis it sits.' },
+    { f: 'y-coordinate', b: 'The second number in a point: how far above (positive) or below (negative) the x-axis it sits.' },
+    { f: 'Axis', b: 'A number line on the plane — the x-axis runs horizontally, the y-axis vertically. Points on an axis are in no quadrant.' }
+  ],
+  generate: function(){
+    const v = R(1, 3);
+    if (v === 1) {
+      // which quadrant is a plotted point in?
+      let x = 0; while (x === 0) x = R(-9, 9);
+      let y = 0; while (y === 0) y = R(-9, 9);
+      const q = x > 0 ? (y > 0 ? 'I' : 'IV') : (y > 0 ? 'II' : 'III');
+      const out = mkQ('GRAPHING', `The point ${PT(x, y)} is plotted on a coordinate plane. In which quadrant does it lie?`, q,
+        ['I', 'II', 'III', 'IV'].filter(c => c !== q));
+      out.work = [
+        { t: `x = ${x} → ${x > 0 ? 'right side' : 'left side'}` },
+        { t: `y = ${y} → ${y > 0 ? 'top half' : 'bottom half'}` },
+        { t: `${x > 0 ? 'Right' : 'Left'} and ${y > 0 ? 'up' : 'down'} is Quadrant ${q}.` }
+      ];
+      return out;
+    }
+    if (v === 2) {
+      // translate from the origin
+      const ax = R(2, 9), ay = R(2, 9);
+      const dx = pick(['left', 'right']), dy = pick(['up', 'down']);
+      const px = dx === 'right' ? ax : -ax, py = dy === 'up' ? ay : -ay;
+      const out = mkQ('GRAPHING', `Start at the origin. Move ${ax} unit${ax === 1 ? '' : 's'} ${dx} and ${ay} unit${ay === 1 ? '' : 's'} ${dy}. What point do you land on?`, PT(px, py),
+        [PT(-px, py), PT(px, -py), PT(-px, -py), PT(py, px), PT(-py, -px)]);
+      out.work = [
+        { t: `Start at (0, 0).` },
+        { t: `${ax} ${dx} → x = ${px}`, op: dx === 'right' ? 'right is positive' : 'left is negative' },
+        { t: `${ay} ${dy} → y = ${py}`, op: dy === 'up' ? 'up is positive' : 'down is negative' },
+        `You land on ${PT(px, py)}`
+      ];
+      return out;
+    }
+    // read coordinates from a position description (x vs y order)
+    let x = 0; while (x === 0) x = R(-9, 9);
+    let y = 0; while (y === 0) y = R(-9, 9);
+    const xs = x >= 0 ? 'to the right of' : 'to the left of';
+    const ys = y >= 0 ? 'above' : 'below';
+    const out = mkQ('GRAPHING', `A point is plotted ${Math.abs(x)} unit${Math.abs(x) === 1 ? '' : 's'} ${xs} the y-axis and ${Math.abs(y)} unit${Math.abs(y) === 1 ? '' : 's'} ${ys} the x-axis. What are its coordinates?`, PT(x, y),
+      [PT(y, x), PT(-x, y), PT(x, -y), PT(-x, -y), PT(y, -x), PT(-y, x)]);
+    out.work = [
+      { t: `${Math.abs(x)} ${xs} the y-axis → x = ${x}`, op: x >= 0 ? 'right is positive' : 'left is negative' },
+      { t: `${Math.abs(y)} ${ys} the x-axis → y = ${y}`, op: y >= 0 ? 'above is positive' : 'below is negative' },
+      `The point is ${PT(x, y)} — x first, then y.`
+    ];
+    return out;
+  }
+});
+
+// ---- topic: coord-perimeter-area ----
+// Perimeter and area of rectangles and right triangles on the coordinate
+// plane (Unit 1B classwork: packet pp. 11-12 "distance, perimeter, area"
+// graph-paper work, Oct 7). All problems use integer coordinates and
+// integer answers. Original procedurally generated problems — none copy a
+// homework problem.
+registerTopic({
+  id: 'coord-perimeter-area',
+  name: 'Perimeter & Area on the Coordinate Plane',
+  tag: 'PERIM-AREA',
+  units: ['1B'],
+  added: '2026-10-13',
+  assignments: ['coord-perimeter-area-hw', 'unit-1b-review-packet'],
+  recap: {
+    title: 'Perimeter & Area on the Coordinate Plane',
+    intro: 'On the coordinate plane, side lengths of axis-aligned rectangles and right triangles are just horizontal and vertical gaps — subtract the coordinates.',
+    steps: [
+      {
+        h: 'Side lengths from coordinates',
+        body: 'Horizontal side = difference of the x-values; vertical side = difference of the y-values. The sign does not matter — use the absolute value.',
+        ex: [
+          'A = (1, 2), B = (6, 2): length = |6 - 1| = 5.',
+          'A = (1, 2), D = (1, 5): width = |5 - 2| = 3.'
+        ]
+      },
+      {
+        h: 'Rectangle: perimeter and area',
+        body: 'Perimeter = 2*(length + width); Area = length * width. Remember which one is which: perimeter is a fence (units), area is coverage (square units).',
+        ex: [
+          'Rectangle 5 by 3:',
+          'Perimeter = 2*(5 + 3) = 16',
+          'Area = 5 * 3 = 15'
+        ]
+      },
+      {
+        h: 'Right triangle',
+        body: 'Area = 1/2 * base * height, using the two legs. Perimeter = leg1 + leg2 + hypotenuse (use the distance formula if the hypotenuse is not given).',
+        ex: [
+          'Right triangle with legs 6 and 4, hypotenuse 2*sqrt(13):',
+          'Area = (1/2)*6*4 = 12',
+          'Perimeter = 6 + 4 + 2*sqrt(13)'
+        ]
+      }
+    ]
+  },
+  generate: function(){
+    const v = R(1, 4);
+    if (v <= 2) {
+      // axis-aligned rectangle ABCD
+      const x1 = R(-8, 2), dx = R(2, 7), x2 = x1 + dx;
+      const y1 = R(-8, 2), dy = R(2, 7), y2 = y1 + dy;
+      const verts = `A${PT(x1, y1)}, B${PT(x2, y1)}, C${PT(x2, y2)}, D${PT(x1, y2)}`;
+      if (v === 1) {
+        const area = dx * dy;
+        const q = mkQ('PERIM-AREA',
+          `Rectangle ABCD has vertices ${verts}. What is its area?`, String(area),
+          [String(2 * (dx + dy)), String(dx + dy), String(area + dx), String(area - dx),
+           String(area + 1), String(area - 1), String(2 * area)]);
+        q.work = [
+          { t: `Length = |${x2} − ${x1}| = ${dx}`, op: 'subtract the x\u2019s' },
+          { t: `Width = |${y2} − ${y1}| = ${dy}`, op: 'subtract the y\u2019s' },
+          { t: `Area = ${dx} × ${dy} = ${area}`, op: 'length × width' }
+        ];
+        return q;
+      }
+      const perim = 2 * (dx + dy);
+      const q = mkQ('PERIM-AREA',
+        `Rectangle ABCD has vertices ${verts}. What is its perimeter?`, String(perim),
+        [String(dx * dy), String(dx + dy), String(2 * dx + dy), String(dx + 2 * dy),
+         String(perim + 2), String(perim - 2)]);
+      q.work = [
+        { t: `Length = |${x2} − ${x1}| = ${dx}`, op: 'subtract the x\u2019s' },
+        { t: `Width = |${y2} − ${y1}| = ${dy}`, op: 'subtract the y\u2019s' },
+        { t: `Perimeter = 2(${dx} + ${dy}) = 2(${dx + dy}) = ${perim}`, op: 'double the sum of the sides' }
+      ];
+      return q;
+    }
+    if (v === 3) {
+      // right triangle area: horizontal base, vertical height, right angle at A or B
+      const m = pick([2, 4, 6, 8]), n = R(2, 8); // m even -> integer area
+      const x = R(-8, 9 - m), y = R(-8, 9 - n);
+      const cPt = pick([PT(x, y + n), PT(x + m, y + n)]);
+      const area = (m * n) / 2;
+      const q = mkQ('PERIM-AREA',
+        `Triangle ABC has vertices A${PT(x, y)}, B${PT(x + m, y)}, C${cPt}. What is its area?`,
+        String(area),
+        [String(m * n), String(m + n), String(area + 1), String(area - 1),
+         String(2 * (m + n)), String(m * n + m)]);
+      q.work = [
+        { t: `Base AB runs along the bottom: length ${m}.` },
+        { t: `Height is the vertical side: ${n}.` },
+        { t: `Area = ½ × ${m} × ${n} = ${area}`, op: 'half of base × height' }
+      ];
+      return q;
+    }
+    // right triangle perimeter: integer legs from a Pythagorean triple
+    const t = pick([[3, 4, 5], [6, 8, 10]]), a = t[0], b = t[1], c = t[2];
+    const x = R(-8, 9 - a), y = R(-8, 9 - b);
+    const perim = a + b + c;
+    const q = mkQ('PERIM-AREA',
+      `Triangle ABC has vertices A${PT(x, y)}, B${PT(x + a, y)}, C${PT(x, y + b)}. What is its perimeter?`,
+      String(perim),
+      [String((a * b) / 2), String(a + b), String(perim + 1), String(perim - 1),
+       String(a * b), String(2 * c)]);
+    q.work = [
+      { t: `Horizontal leg = ${a}, vertical leg = ${b}.` },
+      { t: `Hypotenuse = ${c}`, why: `${a}-${b}-${c} Pythagorean triple` },
+      { t: `Perimeter = ${a} + ${b} + ${c} = ${perim}`, op: 'add all three sides' }
+    ];
+    return q;
   }
 });
 
@@ -2760,606 +3791,6 @@ registerTopic({
       { t: `A dilation multiplies every length by the scale factor, so image length = scale factor × pre-image length.`, why: 'Lengths scale by the scale factor' },
       { t: s === 0.5 ? `Image length = 1/2 × ${len} = ${ans}` : `Image length = ${s} × ${len} = ${ans}`, op: 'multiply by the scale factor' },
       { t: `The image length is ${ans}` }
-    ];
-    return q;
-  }
-});
-
-// ---- topic: midpoint ----
-// Midpoint of a segment from two endpoints.
-registerTopic({
-  id: 'midpoint',
-  name: 'Midpoint Formula',
-  tag: 'MIDPOINT',
-  units: ['1B'],
-  added: '2026-10-07',
-  assignments: ['midpoint-distance-hw', 'unit-1b-review-packet'],
-  recap: {
-    title: 'Midpoint Formula',
-    intro: 'The midpoint of a segment is the point exactly halfway between its endpoints. To find it, average the x-coordinates and average the y-coordinates.',
-    steps: [
-      {
-        h: 'The formula',
-        body: 'Midpoint = ((x1+x2)/2, (y1+y2)/2). Add the two x-coordinates and divide by 2; do the same for the y-coordinates.',
-        ex: [
-          'Find the midpoint of (1, 3) and (5, 7):',
-          'x: (1 + 5) / 2 = 3',
-          'y: (3 + 7) / 2 = 5',
-          'Midpoint: (3, 5)'
-        ]
-      },
-      {
-        h: 'Watch the signs',
-        body: 'Keep negative signs glued to their numbers. -2 and 6 average to 2, not -4 — the sign matters more than the digits.',
-        ex: [
-          'Endpoints (-2, 8) and (6, -4):',
-          'x: (-2 + 6) / 2 = 2',
-          'y: (8 + (-4)) / 2 = 2',
-          'Midpoint: (2, 2)'
-        ]
-      },
-      {
-        h: 'Halves are fine',
-        body: 'If a coordinate sum is odd, the midpoint has a .5 in it. Do not round — a half is an exact answer.',
-        ex: [
-          'Endpoints (1, 2) and (4, 5):',
-          'x: (1 + 4) / 2 = 2.5',
-          'y: (2 + 5) / 2 = 3.5',
-          'Midpoint: (2.5, 3.5)'
-        ]
-      }
-    ]
-  },
-  vocab: [
-    { f: 'Midpoint', b: 'The point exactly halfway between a segment\u2019s endpoints — it splits the segment into two equal pieces.' },
-    { f: 'Endpoint', b: 'One of the two points where a segment ends.' },
-    { f: 'Segment bisector', b: 'A point, line, or ray that cuts a segment into two congruent pieces by passing through its midpoint.' },
-    { f: 'Average', b: 'Add the values and divide by how many there are. A midpoint is just the average of the endpoints, coordinate by coordinate.' }
-  ],
-  generate: function(){
-    const x1=R(-10,10),y1=R(-10,10),x2=R(-10,10),y2=R(-10,10);
-    const mx=(x1+x2)/2,my=(y1+y2)/2;
-    const q=mkQ('MIDPOINT',`Find the midpoint of the segment with endpoints ${PT(x1,y1)} and ${PT(x2,y2)}.`,PT(mx,my),
-      [PT(x1+x2,y1+y2),PT((x1-x2)/2,(y1-y2)/2),PT(mx+1,my),PT(mx,my-1),PT(-mx,my),PT(mx+2,my+2)]);
-    q.work=[
-      {t:'Midpoint = ((x₁ + x₂)/2, (y₁ + y₂)/2)', why:'Midpoint formula'},
-      {t:`x: (${x1} + ${x2}) / 2 = ${x1+x2} / 2 = ${mx}`, op:'add, then ÷ 2'},
-      {t:`y: (${y1} + ${y2}) / 2 = ${y1+y2} / 2 = ${my}`, op:'add, then ÷ 2'},
-      `Midpoint: ${PT(mx,my)}`
-    ];
-    return q;
-  }
-});
-
-// ---- topic: distance ----
-// Exact distance between two points (integer answers via Pythagorean triples).
-registerTopic({
-  id: 'distance',
-  name: 'Distance Formula',
-  tag: 'DISTANCE',
-  units: ['1B'],
-  added: '2026-10-07',
-  assignments: ['midpoint-distance-hw', 'unit-1b-review-packet'],
-  recap: {
-    title: 'Distance Formula',
-    intro: 'The distance between two points is the length of the segment joining them. The formula comes straight from the Pythagorean theorem.',
-    steps: [
-      {
-        h: 'The formula',
-        body: 'd = sqrt((x2-x1)^2 + (y2-y1)^2). The horizontal and vertical gaps are the legs of a right triangle, and the segment is the hypotenuse.',
-        ex: [
-          'Distance between (1, 2) and (4, 6):',
-          'dx = 4 - 1 = 3,  dy = 6 - 2 = 4',
-          'd = sqrt(3^2 + 4^2) = sqrt(9 + 16)',
-          'd = sqrt(25) = 5'
-        ]
-      },
-      {
-        h: 'Order does not matter',
-        body: 'Subtract in either direction — the squares erase the signs, because (x1-x2)^2 equals (x2-x1)^2.',
-        ex: [
-          'Distance between (5, 1) and (2, 5):',
-          'dx = 5 - 2 = 3,  dy = 1 - 5 = -4',
-          'd = sqrt(3^2 + (-4)^2) = sqrt(9 + 16)',
-          'd = 5'
-        ]
-      },
-      {
-        h: 'Exact answers',
-        body: 'If the sum is not a perfect square, leave it as a simplified radical. Do not round unless the problem asks for a decimal.',
-        ex: [
-          '(0, 0) and (3, 4) give an exact 5.',
-          '(0, 0) and (2, 3): d = sqrt(4 + 9) = sqrt(13)',
-          'sqrt(13) cannot simplify — it stays as sqrt(13).'
-        ]
-      }
-    ]
-  },
-  generate: function(){
-    const TRIP=[[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15],[7,24,25],[12,16,20],[20,21,29]];
-    const t=pick(TRIP),dx=t[0]*pick([1,-1]),dy=t[1]*pick([1,-1]),h=t[2];
-    const x1=R(-8,8),y1=R(-8,8),x2=x1+dx,y2=y1+dy;
-    const q=mkQ('DISTANCE',`Find the exact distance between ${PT(x1,y1)} and ${PT(x2,y2)}.`,String(h),
-      [String(Math.abs(dx)+Math.abs(dy)),String(Math.abs(Math.abs(dx)-Math.abs(dy))),String(h+1),String(h-1),String(h+2),String(2*h)]);
-    q.work=[
-      {t:'d = √((x₂ − x₁)² + (y₂ − y₁)²)', why:'Distance formula'},
-      {t:`d = √((${x2} − ${x1})² + (${y2} − ${y1})²)`, op:'plug in the points'},
-      {t:`d = √(${dx}² + ${dy}²) = √(${dx*dx} + ${dy*dy})`, op:'subtract, then square'},
-      {t:`d = √${dx*dx+dy*dy} = ${h}`, op:'add, then take the root'}
-    ];
-    return q;
-  }
-});
-
-// ---- topic: missing-endpoint ----
-// Find the missing endpoint given the midpoint and one endpoint.
-registerTopic({
-  id: 'missing-endpoint',
-  name: 'Missing Endpoint',
-  tag: 'MIDPOINT',
-  units: ['1B'],
-  added: '2026-10-07',
-  assignments: ['midpoint-distance-hw', 'unit-1b-review-packet'],
-  recap: {
-    title: 'Finding a Missing Endpoint',
-    intro: 'If you know the midpoint M and one endpoint R, you can find the other endpoint S. The midpoint is the average, so reverse it by doubling.',
-    steps: [
-      {
-        h: 'The doubling trick',
-        body: 'S = 2M - R. Double the midpoint\u2019s coordinates, then subtract the known endpoint.',
-        ex: [
-          'M = (4, 5) and R = (1, 2). Find S:',
-          'S = (2*4 - 1, 2*5 - 2)',
-          'S = (8 - 1, 10 - 2)',
-          'S = (7, 8)'
-        ]
-      },
-      {
-        h: 'Check your work',
-        body: 'The midpoint of R and your answer should equal M. A ten-second sanity check before moving on.',
-        ex: [
-          'Check: ((1 + 7)/2, (2 + 8)/2)',
-          '= (8/2, 10/2) = (4, 5)',
-          'That matches M. Correct.'
-        ]
-      },
-      {
-        h: 'Works with negatives too',
-        body: 'Same trick, just keep the signs straight: subtracting a negative becomes addition.',
-        ex: [
-          'M = (-3, 1) and R = (2, -5). Find S:',
-          'S = (2*(-3) - 2, 2*1 - (-5))',
-          'S = (-6 - 2, 2 + 5)',
-          'S = (-8, 7)'
-        ]
-      }
-    ]
-  },
-  generate: function(){
-    const mx=R(-8,8),my=R(-8,8),rx=R(-8,8),ry=R(-8,8);
-    const sx=2*mx-rx,sy=2*my-ry;
-    const q=mkQ('MIDPOINT',`M ${PT(mx,my)} is the midpoint of segment RS. R is ${PT(rx,ry)}. Find S.`,PT(sx,sy),
-      [PT(mx-rx,my-ry),PT(rx-mx,ry-my),PT(sx+2,sy),PT(sx,sy+2),PT(2*mx+rx,2*my+ry)]);
-    q.work=[
-      {t:'S = 2M − R', why:'Double the midpoint, subtract the known end'},
-      {t:`S = (2(${mx}) − ${rx}, 2(${my}) − ${ry})`, op:'plug in M and R'},
-      {t:`S = (${2*mx} − ${rx}, ${2*my} − ${ry})`, op:'multiply first'},
-      `S = ${PT(sx,sy)}`
-    ];
-    return q;
-  }
-});
-
-// ---- topic: partition ----
-// Partition a directed segment in a given ratio (integer coordinates by construction).
-registerTopic({
-  id: 'partition',
-  name: 'Partitioning a Segment',
-  tag: 'PARTITION',
-  units: ['1B'],
-  added: '2026-10-07',
-  assignments: ['partitioning-hw', 'unit-1b-review-packet'],
-  recap: {
-    title: 'Partitioning a Segment',
-    intro: 'A point can divide a segment in a ratio like 2:3. "AP:PB = 2:3" means the segment is cut into 2+3 = 5 equal parts, and P sits 2 parts from A.',
-    steps: [
-      {
-        h: 'The ratio rule',
-        body: 'If P partitions AB with AP:PB = a:b, then P is a/(a+b) of the way from A to B. Add the two parts to get the total.',
-        ex: [
-          'AP:PB = 2:3',
-          'Total parts: 2 + 3 = 5',
-          'P is 2/5 of the way from A to B.'
-        ]
-      },
-      {
-        h: 'Work each coordinate separately',
-        body: 'P = (x1 + (a/(a+b)) * (x2-x1), y1 + (a/(a+b)) * (y2-y1)). Start at A, then walk the fraction toward B.',
-        ex: [
-          'A = (0, 0), B = (10, 20), AP:PB = 1:3:',
-          'Total parts: 4, so P is 1/4 of the way from A.',
-          'x: 0 + (1/4)*10 = 2.5',
-          'y: 0 + (1/4)*20 = 5',
-          'P = (2.5, 5)'
-        ]
-      },
-      {
-        h: 'Direction matters',
-        body: 'Always start from A, the first letter named. Starting from B gives the mirror-image point — a different answer.',
-        ex: [
-          'A = (0, 0), B = (8, 8), AP:PB = 3:1:',
-          'P is 3/4 of the way from A: P = (6, 6).',
-          'Starting from B would give (2, 2) — wrong point.'
-        ]
-      }
-    ]
-  },
-  generate: function(){
-    const s=pick([2,3,4,5]),a=R(1,s-1),b=s-a;
-    const x1=R(-8,8),y1=R(-8,8);
-    let k1=R(-3,3),k2=R(-3,3);if(k1===0)k1=2;if(k2===0)k2=-2;
-    const vx=s*k1,vy=s*k2,x2=x1+vx,y2=y1+vy;
-    const px=x1+a*k1,py=y1+a*k2;
-    const q=mkQ('PARTITION',`Point P partitions directed segment AB — A${PT(x1,y1)}, B${PT(x2,y2)} — with AP:PB = ${a}:${b}. Find P.`,PT(px,py),
-      [PT(x1+b*k1,y1+b*k2),PT((x1+x2)/2,(y1+y2)/2),PT(px+1,py),PT(px,py+1),PT(x2,y2)]);
-    q.work=[
-      {t:`Total parts: ${a} + ${b} = ${s}`, op:'add the ratio parts'},
-      {t:`P is ${a}/${s} of the way from A to B.`},
-      {t:`Each part steps (${k1}, ${k2}) — the full jump (${vx}, ${vy}) split ${s} ways.`},
-      {t:`x: ${x1} + ${a} × ${k1} = ${px}`, op:`${a} parts from A`},
-      {t:`y: ${y1} + ${a} × ${k2} = ${py}`, op:`${a} parts from A`},
-      `P = ${PT(px,py)}`
-    ];
-    return q;
-  }
-});
-
-// ---- topic: seg-add ----
-// Segment addition: solve for x (constructed so the equation is never an identity).
-registerTopic({
-  id: 'seg-add',
-  name: 'Segments and Congruence',
-  tag: 'SEGMENTS',
-  units: ['1B'],
-  added: '2026-10-07',
-  assignments: ['segment-addition-hw', 'unit-1b-review-packet'],
-  recap: {
-    title: 'Segments and Congruence',
-    intro: 'If point S lies between R and T, the two smaller pieces add up to the whole: RS + ST = RT. That is the Segment Addition Postulate.',
-    steps: [
-      {
-        h: 'Set up the equation',
-        body: 'RS + ST = RT. Substitute the given expressions, combine like terms, then solve for x.',
-        ex: [
-          'RS = 2x + 1, ST = 3x - 4, RT = 19:',
-          '(2x + 1) + (3x - 4) = 19',
-          '5x - 3 = 19',
-          '5x = 22,  so x = 4.4'
-        ]
-      },
-      {
-        h: 'When RT has an x too',
-        body: 'Same idea, more bookkeeping: collect every x-term on one side and every constant on the other, then solve.',
-        ex: [
-          'RS = 2x + 1, ST = 3, RT = 4x - 2:',
-          '(2x + 1) + 3 = 4x - 2',
-          '2x + 4 = 4x - 2',
-          '6 = 2x,  so x = 3'
-        ]
-      },
-      {
-        h: 'Sanity-check the lengths',
-        body: 'Plug x back in: every segment length must be positive. A negative or zero length means something went wrong.',
-        ex: [
-          'x = 3 in the example above:',
-          'RS = 2(3) + 1 = 7,  ST = 3,  RT = 4(3) - 2 = 10',
-          '7 + 3 = 10. The pieces add up — correct.'
-        ]
-      }
-    ]
-  },
-  vocab: [
-    { f: 'Segment Addition Postulate', b: 'If S is between R and T, then RS + ST = RT — the pieces add up to the whole.' },
-    { f: 'Between', b: 'S is between R and T when S lies on segment RT, between its endpoints.' },
-    { f: 'Congruent segments', b: 'Segments with the same length. Equal lengths and congruent segments say the same thing two ways.' },
-    { f: 'Collinear', b: 'Points that all lie on the same straight line.' }
-  ],
-  generate: function(){
-    let x,a,b,c,d,e,f,rs,st,rt;
-    do{
-      x=R(2,9);a=R(2,9);c=R(2,9);e=R(2,9);
-      if(e===a+c)e+=1; // avoid identity: RS+ST must not equal RT for all x
-      b=R(-9,9);d=R(-9,9);
-      f=(a+c-e)*x+(b+d);
-      rs=a*x+b;st=c*x+d;rt=e*x+f;
-    }while(rs<=0||st<=0||rt<=0||b===0||d===0||f===0);
-    const q=`S is between R and T. RS = ${a}x${sgn(b)}, ST = ${c}x${sgn(d)}, RT = ${e}x${sgn(f)}. Solve for x.`;
-    const cd=[x+1,x-1,x+2,x-2].filter(v=>v>0&&v!==x).map(String);
-    const out=mkQ('SEGMENTS',q,String(x),cd);
-    const coef=a+c-e, rhs=f-(b+d);
-    out.work=[
-      {t:`(${a}x${sgn(b)}) + (${c}x${sgn(d)}) = ${e}x${sgn(f)}`, why:'Segment Addition Postulate'},
-      {t:`${a+c}x${sgn(b+d)} = ${e}x${sgn(f)}`, op:'combine like terms'},
-      {t:`${coef===1?'x':coef+'x'} = ${rhs}`, op:'x\u2019s to one side, numbers to the other'}
-    ];
-    if(coef!==1)out.work.push({t:`x = ${x}`, op:`\u00F7 ${coef} both sides`});
-    out.work.push({note:`Check: RS = ${rs}, ST = ${st}, RT = ${rt} — and ${rs} + ${st} = ${rt}. The pieces add to the whole.`});
-    return out;
-  }
-});
-
-// ---- topic: radicals ----
-// Simplify radicals to simplest k√m form.
-registerTopic({
-  id: 'radicals',
-  name: 'Simplifying Radicals',
-  tag: 'RADICALS',
-  units: ['1B'],
-  added: '2026-10-07',
-  assignments: ['radicals-review', 'unit-1b-review-packet'],
-  recap: {
-    title: 'Simplifying Radicals',
-    intro: 'A radical is in simplest form when the number under the root has no perfect-square factors left (other than 1).',
-    steps: [
-      {
-        h: 'Pull out the biggest square',
-        body: 'Factor the radicand: find the largest perfect square that divides it, take its square root out front, and leave the rest under the root.',
-        ex: [
-          'Simplify sqrt(48):',
-          '48 = 16 * 3, and 16 is a perfect square.',
-          'sqrt(48) = sqrt(16) * sqrt(3)',
-          '= 4*sqrt(3)'
-        ]
-      },
-      {
-        h: 'How to find the square',
-        body: 'Run through the perfect squares — 4, 9, 16, 25, 36 — and check which one divides your number. Or factor completely and pull out pairs.',
-        ex: [
-          'Simplify sqrt(72):',
-          '72 = 2*2*2*3*3  ->  pairs: (2*2) and (3*3)',
-          'Each pair contributes one factor outside: 2*3 = 6',
-          'One 2 is left inside: 6*sqrt(2)'
-        ]
-      },
-      {
-        h: 'Already simple stays simple',
-        body: 'If no perfect square divides the radicand, it is already in simplest form. Do not invent work.',
-        ex: [
-          'sqrt(13): no square divides 13 — it stays sqrt(13).',
-          'sqrt(30): no square divides 30 — it stays sqrt(30).',
-          'sqrt(20) = sqrt(4*5) = 2*sqrt(5).'
-        ]
-      }
-    ]
-  },
-  vocab: [
-    { f: 'Radical', b: 'An expression with a root sign, like √48. The whole expression is called a radical.' },
-    { f: 'Radicand', b: 'The number under the root sign. In √48, the radicand is 48.' },
-    { f: 'Perfect square', b: 'A number that is a whole number squared: 4, 9, 16, 25, 36, 49…' },
-    { f: 'Simplest form', b: 'A radical whose radicand has no perfect-square factors left (other than 1).' }
-  ],
-  generate: function(){
-    const SQF=[2,3,5,6,7,10,11,13];
-    const k=R(2,6),m=pick(SQF),n=k*k*m,cor=`${k}√${m}`;
-    const cd=[`${k+1}√${m}`,`${k}√${m+1}`,`${k-1}√${m}`,`${2*k}√${m}`,`${k}√${m+2}`];
-    for(let d=2;d<k;d++)if(k%d===0)cd.push(`${k/d}√${d*d*m}`);
-    const q=mkQ('RADICALS',`Simplify √${n}.`,cor,cd);
-    q.work=[
-      {t:`√${n} = √(${k*k} × ${m})`, why:`${k*k} is the biggest square factor`},
-      {t:`√${n} = √${k*k} × √${m}`, op:'split the root'},
-      {t:`√${n} = ${cor}`, op:`√${k*k} = ${k} comes out front`}
-    ];
-    return q;
-  }
-});
-
-// ---- topic: graphing ----
-// Graphing on the coordinate plane: quadrants, plotting points from the
-// origin, and reading coordinates. (Review guide for the Unit 1B test
-// lists "graphing" alongside segments, midpoint, distance, partitioning,
-// radicals.)
-registerTopic({
-  id: 'graphing',
-  name: 'Graphing on the Coordinate Plane',
-  tag: 'GRAPHING',
-  units: ['1B'],
-  added: '2026-10-08',
-  assignments: ['graphing-hw', 'unit-1b-review-packet'],
-  recap: {
-    title: 'Graphing on the Coordinate Plane',
-    intro: 'Every point is an address: the x-coordinate says how far left or right of the y-axis, the y-coordinate says how far above or below the x-axis.',
-    steps: [
-      {
-        h: 'Quadrants',
-        body: 'Right and up is Quadrant I, left and up is II, left and down is III, right and down is IV. Points sitting on an axis are not in any quadrant.',
-        ex: [
-          '(3, -2): right and down  ->  Quadrant IV',
-          '(-5, 1): left and up  ->  Quadrant II',
-          '(0, 4): on the y-axis  ->  no quadrant'
-        ]
-      },
-      {
-        h: 'Plotting from the origin',
-        body: 'Start at (0, 0). Move along x first — right for positive, left for negative — then up or down for y.',
-        ex: [
-          'Plot (-4, 3): from the origin, move 4 left, then 3 up.',
-          'Plot (5, -1): from the origin, move 5 right, then 1 down.'
-        ]
-      },
-      {
-        h: 'Reading coordinates',
-        body: 'x comes first, then y. The classic trap is swapping them: "3 right, 2 up" is (3, 2), not (2, 3).',
-        ex: [
-          '"4 units left of the y-axis and 6 above the x-axis":',
-          'Left of the y-axis means negative x: x = -4.',
-          'Above the x-axis means positive y: y = 6.',
-          'The point is (-4, 6).'
-        ]
-      }
-    ]
-  },
-  vocab: [
-    { f: 'Quadrant', b: 'One of the four regions of the coordinate plane, numbered I, II, III, IV counterclockwise from the top right.' },
-    { f: 'Origin', b: 'The point (0, 0) — where the x-axis and y-axis cross, and where every plot starts.' },
-    { f: 'x-coordinate', b: 'The first number in a point: how far right (positive) or left (negative) of the y-axis it sits.' },
-    { f: 'y-coordinate', b: 'The second number in a point: how far above (positive) or below (negative) the x-axis it sits.' },
-    { f: 'Axis', b: 'A number line on the plane — the x-axis runs horizontally, the y-axis vertically. Points on an axis are in no quadrant.' }
-  ],
-  generate: function(){
-    const v = R(1, 3);
-    if (v === 1) {
-      // which quadrant is a plotted point in?
-      let x = 0; while (x === 0) x = R(-9, 9);
-      let y = 0; while (y === 0) y = R(-9, 9);
-      const q = x > 0 ? (y > 0 ? 'I' : 'IV') : (y > 0 ? 'II' : 'III');
-      const out = mkQ('GRAPHING', `The point ${PT(x, y)} is plotted on a coordinate plane. In which quadrant does it lie?`, q,
-        ['I', 'II', 'III', 'IV'].filter(c => c !== q));
-      out.work = [
-        { t: `x = ${x} → ${x > 0 ? 'right side' : 'left side'}` },
-        { t: `y = ${y} → ${y > 0 ? 'top half' : 'bottom half'}` },
-        { t: `${x > 0 ? 'Right' : 'Left'} and ${y > 0 ? 'up' : 'down'} is Quadrant ${q}.` }
-      ];
-      return out;
-    }
-    if (v === 2) {
-      // translate from the origin
-      const ax = R(2, 9), ay = R(2, 9);
-      const dx = pick(['left', 'right']), dy = pick(['up', 'down']);
-      const px = dx === 'right' ? ax : -ax, py = dy === 'up' ? ay : -ay;
-      const out = mkQ('GRAPHING', `Start at the origin. Move ${ax} unit${ax === 1 ? '' : 's'} ${dx} and ${ay} unit${ay === 1 ? '' : 's'} ${dy}. What point do you land on?`, PT(px, py),
-        [PT(-px, py), PT(px, -py), PT(-px, -py), PT(py, px), PT(-py, -px)]);
-      out.work = [
-        { t: `Start at (0, 0).` },
-        { t: `${ax} ${dx} → x = ${px}`, op: dx === 'right' ? 'right is positive' : 'left is negative' },
-        { t: `${ay} ${dy} → y = ${py}`, op: dy === 'up' ? 'up is positive' : 'down is negative' },
-        `You land on ${PT(px, py)}`
-      ];
-      return out;
-    }
-    // read coordinates from a position description (x vs y order)
-    let x = 0; while (x === 0) x = R(-9, 9);
-    let y = 0; while (y === 0) y = R(-9, 9);
-    const xs = x >= 0 ? 'to the right of' : 'to the left of';
-    const ys = y >= 0 ? 'above' : 'below';
-    const out = mkQ('GRAPHING', `A point is plotted ${Math.abs(x)} unit${Math.abs(x) === 1 ? '' : 's'} ${xs} the y-axis and ${Math.abs(y)} unit${Math.abs(y) === 1 ? '' : 's'} ${ys} the x-axis. What are its coordinates?`, PT(x, y),
-      [PT(y, x), PT(-x, y), PT(x, -y), PT(-x, -y), PT(y, -x), PT(-y, x)]);
-    out.work = [
-      { t: `${Math.abs(x)} ${xs} the y-axis → x = ${x}`, op: x >= 0 ? 'right is positive' : 'left is negative' },
-      { t: `${Math.abs(y)} ${ys} the x-axis → y = ${y}`, op: y >= 0 ? 'above is positive' : 'below is negative' },
-      `The point is ${PT(x, y)} — x first, then y.`
-    ];
-    return out;
-  }
-});
-
-// ---- topic: coord-perimeter-area ----
-// Perimeter and area of rectangles and right triangles on the coordinate
-// plane (Unit 1B classwork: packet pp. 11-12 "distance, perimeter, area"
-// graph-paper work, Oct 7). All problems use integer coordinates and
-// integer answers. Original procedurally generated problems — none copy a
-// homework problem.
-registerTopic({
-  id: 'coord-perimeter-area',
-  name: 'Perimeter & Area on the Coordinate Plane',
-  tag: 'PERIM-AREA',
-  units: ['1B'],
-  added: '2026-10-13',
-  assignments: ['coord-perimeter-area-hw', 'unit-1b-review-packet'],
-  recap: {
-    title: 'Perimeter & Area on the Coordinate Plane',
-    intro: 'On the coordinate plane, side lengths of axis-aligned rectangles and right triangles are just horizontal and vertical gaps — subtract the coordinates.',
-    steps: [
-      {
-        h: 'Side lengths from coordinates',
-        body: 'Horizontal side = difference of the x-values; vertical side = difference of the y-values. The sign does not matter — use the absolute value.',
-        ex: [
-          'A = (1, 2), B = (6, 2): length = |6 - 1| = 5.',
-          'A = (1, 2), D = (1, 5): width = |5 - 2| = 3.'
-        ]
-      },
-      {
-        h: 'Rectangle: perimeter and area',
-        body: 'Perimeter = 2*(length + width); Area = length * width. Remember which one is which: perimeter is a fence (units), area is coverage (square units).',
-        ex: [
-          'Rectangle 5 by 3:',
-          'Perimeter = 2*(5 + 3) = 16',
-          'Area = 5 * 3 = 15'
-        ]
-      },
-      {
-        h: 'Right triangle',
-        body: 'Area = 1/2 * base * height, using the two legs. Perimeter = leg1 + leg2 + hypotenuse (use the distance formula if the hypotenuse is not given).',
-        ex: [
-          'Right triangle with legs 6 and 4, hypotenuse 2*sqrt(13):',
-          'Area = (1/2)*6*4 = 12',
-          'Perimeter = 6 + 4 + 2*sqrt(13)'
-        ]
-      }
-    ]
-  },
-  generate: function(){
-    const v = R(1, 4);
-    if (v <= 2) {
-      // axis-aligned rectangle ABCD
-      const x1 = R(-8, 2), dx = R(2, 7), x2 = x1 + dx;
-      const y1 = R(-8, 2), dy = R(2, 7), y2 = y1 + dy;
-      const verts = `A${PT(x1, y1)}, B${PT(x2, y1)}, C${PT(x2, y2)}, D${PT(x1, y2)}`;
-      if (v === 1) {
-        const area = dx * dy;
-        const q = mkQ('PERIM-AREA',
-          `Rectangle ABCD has vertices ${verts}. What is its area?`, String(area),
-          [String(2 * (dx + dy)), String(dx + dy), String(area + dx), String(area - dx),
-           String(area + 1), String(area - 1), String(2 * area)]);
-        q.work = [
-          { t: `Length = |${x2} − ${x1}| = ${dx}`, op: 'subtract the x\u2019s' },
-          { t: `Width = |${y2} − ${y1}| = ${dy}`, op: 'subtract the y\u2019s' },
-          { t: `Area = ${dx} × ${dy} = ${area}`, op: 'length × width' }
-        ];
-        return q;
-      }
-      const perim = 2 * (dx + dy);
-      const q = mkQ('PERIM-AREA',
-        `Rectangle ABCD has vertices ${verts}. What is its perimeter?`, String(perim),
-        [String(dx * dy), String(dx + dy), String(2 * dx + dy), String(dx + 2 * dy),
-         String(perim + 2), String(perim - 2)]);
-      q.work = [
-        { t: `Length = |${x2} − ${x1}| = ${dx}`, op: 'subtract the x\u2019s' },
-        { t: `Width = |${y2} − ${y1}| = ${dy}`, op: 'subtract the y\u2019s' },
-        { t: `Perimeter = 2(${dx} + ${dy}) = 2(${dx + dy}) = ${perim}`, op: 'double the sum of the sides' }
-      ];
-      return q;
-    }
-    if (v === 3) {
-      // right triangle area: horizontal base, vertical height, right angle at A or B
-      const m = pick([2, 4, 6, 8]), n = R(2, 8); // m even -> integer area
-      const x = R(-8, 9 - m), y = R(-8, 9 - n);
-      const cPt = pick([PT(x, y + n), PT(x + m, y + n)]);
-      const area = (m * n) / 2;
-      const q = mkQ('PERIM-AREA',
-        `Triangle ABC has vertices A${PT(x, y)}, B${PT(x + m, y)}, C${cPt}. What is its area?`,
-        String(area),
-        [String(m * n), String(m + n), String(area + 1), String(area - 1),
-         String(2 * (m + n)), String(m * n + m)]);
-      q.work = [
-        { t: `Base AB runs along the bottom: length ${m}.` },
-        { t: `Height is the vertical side: ${n}.` },
-        { t: `Area = ½ × ${m} × ${n} = ${area}`, op: 'half of base × height' }
-      ];
-      return q;
-    }
-    // right triangle perimeter: integer legs from a Pythagorean triple
-    const t = pick([[3, 4, 5], [6, 8, 10]]), a = t[0], b = t[1], c = t[2];
-    const x = R(-8, 9 - a), y = R(-8, 9 - b);
-    const perim = a + b + c;
-    const q = mkQ('PERIM-AREA',
-      `Triangle ABC has vertices A${PT(x, y)}, B${PT(x + a, y)}, C${PT(x, y + b)}. What is its perimeter?`,
-      String(perim),
-      [String((a * b) / 2), String(a + b), String(perim + 1), String(perim - 1),
-       String(a * b), String(2 * c)]);
-    q.work = [
-      { t: `Horizontal leg = ${a}, vertical leg = ${b}.` },
-      { t: `Hypotenuse = ${c}`, why: `${a}-${b}-${c} Pythagorean triple` },
-      { t: `Perimeter = ${a} + ${b} + ${c} = ${perim}`, op: 'add all three sides' }
     ];
     return q;
   }
