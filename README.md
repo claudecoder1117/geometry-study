@@ -1,0 +1,113 @@
+# Geometry Study — Period 2
+
+A plain, professional study tool for Geometry Honors (no gamification):
+practice questions with instant right/wrong feedback, interactive concept
+recaps, and leaderboards for **time spent** and **correct answers**
+(day / week / all time).
+
+## Layout
+
+```
+study/
+  build.py            assemble single-file index.html (template + topics + client)
+  template.html       page skeleton, CSS, core math helpers (R, pick, shuffle,
+                      PT, sgn, mkQ, registerTopic) between __HELPERS_START__ /
+                      __HELPERS_END__, plus /*__MANIFEST__*/,
+                      /*__TOPIC_FILES__*/ and /*__CLIENT__*/ placeholders
+  client.js           UI: modes, practice engine, recaps, sign-in/join flow,
+                      heartbeat time+correct logging, leaderboards
+  topics/manifest.json  {currentUnit, active, archive, assignmentSets}
+  topics/*.js         topic files: registerTopic({id, name, tag, units,
+                      added, assignments, recap, generate}) — generators are
+                      ORIGINAL procedurally generated problems, never copies
+                      of homework
+  backend/Code.gs     Google Apps Script web app (Accounts, JoinRequests,
+                      TimeLog sheets)
+  backend.json        {"api": "<web app exec URL>"} — empty until deployed
+  tests/test_topics.js  structural (300 samples/topic) + recap + manifest tests
+```
+
+## Build
+
+```
+cd ~/workspace/games/study
+python3 build.py          # writes index.html
+node tests/test_topics.js # run before/after changes
+```
+
+`build.py` bakes `backend.json`'s `api` URL into the client. With an empty
+URL the app still practices fine; sign-in and the leaderboard show that
+the leaderboard server is not connected.
+
+## Leaderboard backend setup (one-time)
+
+1. Create a new Google spreadsheet.
+2. Extensions > Apps Script, paste `backend/Code.gs`, save.
+3. In the Apps Script editor, run `setup_` once (or visit the /dev URL
+   with `?action=setup`) to create the `Accounts`, `JoinRequests`,
+   `TimeLog` sheets with headers.
+4. Deploy > New deployment > Web app: Execute as **Me**, Who has access:
+   **Anyone**. Copy the `/exec` URL.
+5. Put it in `backend.json` as `{"api": "https://script.google.com/macros/s/.../exec"}`
+   and run `python3 build.py`.
+
+## The sign-in / device-join flow
+
+Identity is **first name + last initial** by design (e.g. "Nicholas R.").
+The owner-approval gate is the protection (see the SECURITY NOTE in
+Code.gs) — a new device can never touch an account unless a device that
+already holds the account token approves it.
+
+1. Client makes a persistent device id (`gs_dev` in localStorage).
+2. Sign in: client calls `checkName`. Unregistered → `register` creates
+   the account bound to this device and returns a random account token
+   (stored in localStorage, `gs_me`).
+3. Name already registered and this device has no token → the UI asks
+   "That name is already registered. Are you Nicholas R.?"
+   - **That's me** → `requestJoin` creates a pending row keyed to this
+     device id; the device polls `joinStatus` every 8s.
+   - **Not me** → back to the form, with a middle-initial field so a
+     different person can register separately ("Nicholas RM.").
+4. The account owner's device calls `pendingJoins` (with its token) on
+   app open and every minute. Pending requests show as a banner:
+   "A new device wants to join your account (requested …)" with
+   Approve / Deny → `resolveJoin`.
+   - Approve: the requesting device's next `joinStatus` poll returns the
+     account token. Both devices now log time + correct answers to the
+     SAME account — one leaderboard entry.
+   - Deny: the request row is consumed; the device sees "Request denied"
+     and can re-request.
+
+## Time + correct-answer tracking
+
+While a practice session is open and the tab is visible, the client
+counts seconds (and correct answers as they happen). Every ~20 seconds,
+and on session end / page hide, the delta is sent via `logTime`
+(`sendBeacon` on page hide so nothing is lost). The backend clamps
+values and accumulates per (account, date). The board sums per account
+for `day` / `week` (Monday-start, America/New_York) / `ever`.
+
+## Adding topics (for the daily sync job)
+
+Adding a topic is data-only:
+
+1. Add `topics/<slug>.js` following the registerTopic contract:
+   `id, name, tag, units: ['2'], added, assignments: [...set ids...],
+   recap: {title, intro, steps: [{h, body, ex: [lines...]}]}` with a
+   `generate()` function returning `mkQ(...)`. Problems must be
+   original procedurally generated questions — never copies of homework.
+2. Add the slug to `manifest.json` `active` (or `archive`), optionally
+   extend `assignmentSets` (a set may have an empty `topics` list — it
+   renders as "No problems posted yet").
+3. Run `python3 build.py` and `node tests/test_topics.js`.
+
+`Current Unit` mode is driven entirely by `manifest.currentUnit` and
+each topic's `units` array: when the current unit has no topics, it
+shows a plain empty state and links to Archive / Custom practice.
+
+## Go-live checklist (not done)
+
+- [ ] Create spreadsheet, paste backend/Code.gs, run setup, deploy web app
+- [ ] Put exec URL in backend.json, rebuild index.html
+- [ ] Deploy index.html to a static host (GitHub Pages like the gauntlet
+      app — NOT done by the builder; do not touch the gauntlet app)
