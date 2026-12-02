@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Geometry Study — Housen</title>
-<script>window.__BUILD_ID__="2dd3b8b4c4dc";</script>
+<script>window.__BUILD_ID__="5910ca954ef4";</script>
 <style>
 :root{--bg:#f2f5fb;--panel:#ffffff;--ink:#182238;--mut:#64708a;--acc:#2456d6;--acc-d:#1b41a8;--ok:#15803d;--okbg:#e9f7ef;--bad:#b91c1c;--badbg:#fdeaea;--line:#e2e8f4;--gold:#8a6d00;}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
@@ -34,6 +34,7 @@ h2{font-size:24px;margin:20px 0 4px;font-weight:800;letter-spacing:-.3px;}
 .ic-d{background:#f2e9fd;color:#7e22ce;}
 .ic-e{background:#e0f4f7;color:#0e7490;}
 .ic-f{background:#fdf3d3;color:#8a6d00;}
+.ic-g{background:#fce7f3;color:#be185d;}
 .mtxt{flex:1;min-width:0;}
 .mt{display:block;font-size:17px;font-weight:700;color:var(--ink);}
 .md{display:block;font-size:13.5px;color:var(--mut);margin-top:2px;line-height:1.4;}
@@ -83,6 +84,22 @@ input:focus{outline:none;border-color:var(--acc);background:#fff;}
 .bmedal{font-size:16px;min-width:30px;text-align:center;color:var(--gold);font-weight:800;}
 .bname{flex:1;font-size:16px;}
 .bval{font-weight:700;color:var(--acc);}
+.mrow{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;}
+.mhead{display:flex;align-items:center;gap:10px;}
+.mname{flex:1;font-size:16px;font-weight:700;}
+.mchip{flex:none;font-size:11.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;padding:4px 10px;border-radius:999px;}
+.m-weak .mchip{background:var(--badbg);color:var(--bad);}
+.m-shaky .mchip{background:#fdf2dd;color:#b45309;}
+.m-mastered .mchip{background:var(--okbg);color:var(--ok);}
+.m-new .mchip{background:#eef1f7;color:var(--mut);}
+.mbar{position:relative;height:8px;border-radius:999px;background:#eef1f7;margin:10px 0 7px;overflow:hidden;}
+.mfill{height:100%;border-radius:999px;}
+.m-weak .mfill{background:var(--bad);}
+.m-shaky .mfill{background:#d97706;}
+.m-mastered .mfill{background:var(--ok);}
+.mtick{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(24,34,56,.22);}
+.mstat{font-size:13.5px;color:var(--mut);}
+.mlegend{margin-top:12px;font-size:13px;}
 .tglrow{display:flex;gap:8px;margin:8px 0;}
 .tglrow .btn{background:#e7ecf7;color:var(--mut);box-shadow:none;opacity:.65;}
 .tglrow .btn.on{opacity:1;background:linear-gradient(135deg,#2f6bff,#1d4ed8);color:#fff;}
@@ -283,6 +300,11 @@ input.wrongin{border-color:var(--bad)!important;background:var(--badbg);animatio
       <span class="mtxt"><span class="mt">Practice the Current Unit</span><span class="md">Mixed questions from the unit you're on now</span></span>
       <span class="chev">&rsaquo;</span>
     </button>
+    <button class="menucard" id="masterycard" onclick="openMastery()" style="display:none">
+      <span class="mic ic-g"><svg viewBox="0 0 24 24"><path d="M5 20v-5"/><path d="M12 20V10"/><path d="M19 20V4"/></svg></span>
+      <span class="mtxt"><span class="mt">My Mastery</span><span class="md">Weak, shaky, or mastered, concept by concept</span></span>
+      <span class="chev">&rsaquo;</span>
+    </button>
     <button class="menucard" onclick="showConcepts()">
       <span class="mic ic-b"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5V5.5"/><path d="M20 18H6.5"/></svg></span>
       <span class="mtxt"><span class="mt">Learn a Concept</span><span class="md">Recaps with worked examples, then practice</span></span>
@@ -441,6 +463,15 @@ input.wrongin{border-color:var(--bad)!important;background:var(--badbg);animatio
   </div>
   <div id="boardrows" style="margin-top:8px"></div>
   <button class="btn sec" onclick="loadBoard()">Refresh</button>
+  <button class="backbtn" onclick="goBack()">&larr; Back</button>
+</div>
+
+<div class="screen" id="s-mastery">
+  <h2 id="masterytitle">My Mastery</h2>
+  <p class="sub">From every question you've answered. Newer answers count more.</p>
+  <div id="masteryrows"></div>
+  <p class="sub mlegend"><b>Weak</b> under 70% · <b>Shaky</b> 70–85% · <b>Mastered</b> over 85% with your last 3 right</p>
+  <button class="btn sec" onclick="loadMastery()">Refresh</button>
   <button class="backbtn" onclick="goBack()">&larr; Back</button>
 </div>
 
@@ -3978,6 +4009,7 @@ function route(){
       case 'assignments': showAssign(); break;
       case 'archive': showArchive(); break;
       case 'board': openBoard(); break;
+      case 'mastery': if(masteryAllowed()){openMastery();}else{replaceNav('');} break;
       case 'practice':
         // A pending session request always wins: it means the user just
         // tapped a practice entry point, even if a stale session object
@@ -4028,6 +4060,7 @@ function renderIdLine(){
   else{el.innerHTML='';var w=$('signinwrap');if(w)w.remove();
     var b=document.createElement('button');b.id='signinwrap';b.className='btn sec';b.textContent='Get on the leaderboard — no email needed';b.onclick=function(){nav('signup');};
     el.parentNode.insertBefore(b,el.nextSibling);}
+  renderMasteryCard();
 }
 
 // ---- sign-up flow ----
@@ -4655,6 +4688,120 @@ function flushAttempts(beacon){
 setInterval(function(){flushAttempts(false);},20000);
 window.addEventListener('pagehide',function(){flushAttempts(true);});
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')flushAttempts(true);});
+
+//__MASTERY_START__ (tests/test_mastery.js extracts everything up to __MASTERY_END__)
+// ---- mastery per concept, from the attempt log ----
+// Accuracy is recency-weighted: the latest answer counts 1, and each older
+// answer counts MASTERY_DECAY times the one after it, so your 5th-latest
+// answer counts about half as much as your latest (0.85^4 = 0.52).
+// The band comes from that accuracy as a whole percent (the number shown):
+//   weak      under 70%
+//   shaky     70% to 85%, or over 85% without the last 3 answers right
+//   mastered  over 85% and the last 3 answers right
+//   new       no answers yet
+var MASTERY_DECAY=0.85,MASTERY_WEAK=70,MASTERY_SOLID=85,MASTERY_STREAK=3;
+function masteryBand(pct,streak){
+  if(pct<MASTERY_WEAK)return 'weak';
+  if(pct>MASTERY_SOLID&&streak>=MASTERY_STREAK)return 'mastered';
+  return 'shaky';
+}
+// attempts: [{ts, correct}] in any order -> {band, pct, tries, streak}
+function masteryOf(attempts){
+  var a=attempts.slice().sort(function(x,y){return x.ts-y.ts;});
+  if(!a.length)return {band:'new',pct:null,tries:0,streak:0};
+  var num=0,den=0,w=1,streak=0,i;
+  for(i=a.length-1;i>=0;i--){num+=w*(a[i].correct?1:0);den+=w;w*=MASTERY_DECAY;}
+  for(i=a.length-1;i>=0&&a[i].correct;i--)streak++;
+  var pct=Math.round(100*num/den);
+  return {band:masteryBand(pct,streak),pct:pct,tries:a.length,streak:streak};
+}
+// One entry per concept of the given topics, in topic order. Attempts on
+// other topics are ignored. A topic with no answers yet still gets a row.
+// A topic's own concept (concept == topic) comes first, then any finer
+// concepts its questions carry, alphabetically.
+function masteryConcepts(attempts,topicIds){
+  var by={};
+  attempts.forEach(function(r){
+    if(topicIds.indexOf(r.topic)<0)return;
+    var c=r.concept||r.topic;
+    if(!by[c])by[c]={topic:r.topic,list:[]};
+    by[c].list.push(r);
+  });
+  var out=[];
+  topicIds.forEach(function(t){
+    var cs=Object.keys(by).filter(function(c){return by[c].topic===t;})
+      .sort(function(x,y){return x===t?-1:y===t?1:x<y?-1:x>y?1:0;});
+    if(!cs.length)cs=[t];
+    cs.forEach(function(c){out.push({topic:t,concept:c,m:masteryOf(by[c]?by[c].list:[])});});
+  });
+  return out;
+}
+//__MASTERY_END__
+
+// ---- mastery screen (preview: only the accounts listed here see it) ----
+var MASTERY_PREVIEW=['oliver h.'];
+function masteryAllowed(){
+  return !!(ME&&ME.token&&BACKEND&&MASTERY_PREVIEW.indexOf(String(ME.name||'').toLowerCase())>=0);
+}
+function renderMasteryCard(){var c=$('masterycard');if(c)c.style.display=masteryAllowed()?'':'none';}
+function openMastery(){
+  if(!IN_ROUTE){nav('mastery');return;}
+  $('masterytitle').textContent='My Mastery: Unit '+MANIFEST.currentUnit;
+  show('s-mastery');loadMastery();
+}
+// Answers still waiting on this device count too, so the view is current
+// right after practice. Attempts already handed to a beacon are left out:
+// the server may have them, and they're confirmed within a minute.
+function queuedAttempts(){
+  return AQ.filter(function(x){return ME&&x.tok===ME.token&&!x.b;})
+    .map(function(x){return {ts:x.ts,topic:x.t,concept:x.c||x.t,kind:x.k,correct:x.ok};});
+}
+var MASTERY_SEQ=0;
+function loadMastery(){
+  var box=$('masteryrows');if(!box||!masteryAllowed())return;
+  box.innerHTML='<p class="sub">Loading…</p>';
+  var seq=++MASTERY_SEQ,waited=0;
+  flushAttempts(false);
+  (function fetchWhenSettled(){
+    // Let an upload that's already going finish first, so nothing is
+    // counted twice or missed.
+    if(AQ_BUSY&&waited<6000){waited+=200;setTimeout(fetchWhenSettled,200);return;}
+    api('myAttempts',{token:ME.token},function(d){
+      if(seq!==MASTERY_SEQ)return;
+      if(!d||!d.ok||!d.rows){box.innerHTML='<p class="sub">Couldn\'t load your answers. Check your connection, then tap Refresh.</p>';return;}
+      renderMastery(d.rows.concat(queuedAttempts()));
+    });
+  })();
+}
+var BAND_LABEL={weak:'Weak',shaky:'Shaky',mastered:'Mastered','new':'Not started'};
+function conceptLabel(topic,concept){
+  if(concept===topic&&TOPICS[topic])return TOPICS[topic].name;
+  var s=String(concept).replace(/-/g,' ');return s.charAt(0).toUpperCase()+s.slice(1);
+}
+function renderMastery(attempts){
+  var box=$('masteryrows');if(!box)return;
+  var list=masteryConcepts(attempts,currentPool());
+  if(!list.length){box.innerHTML='<p class="sub">No topics in this unit yet.</p>';return;}
+  box.innerHTML='';
+  list.forEach(function(e){
+    var m=e.m,row=document.createElement('div');
+    row.className='mrow m-'+m.band;row.setAttribute('data-concept',e.concept);
+    var stat;
+    if(m.band==='new')stat='No answers yet';
+    else{
+      stat=m.pct+'% · '+m.tries+(m.tries===1?' try':' tries');
+      if(m.pct>MASTERY_SOLID&&m.streak<MASTERY_STREAK)stat+=' · get '+(MASTERY_STREAK-m.streak)+' more right in a row';
+    }
+    row.innerHTML='<div class="mhead"><span class="mname"></span><span class="mchip"></span></div>'
+      +'<div class="mbar"><div class="mfill" style="width:'+(m.pct||0)+'%"></div>'
+      +'<span class="mtick" style="left:'+MASTERY_WEAK+'%"></span><span class="mtick" style="left:'+MASTERY_SOLID+'%"></span></div>'
+      +'<div class="mstat"></div>';
+    row.querySelector('.mname').textContent=conceptLabel(e.topic,e.concept);
+    row.querySelector('.mchip').textContent=BAND_LABEL[m.band];
+    row.querySelector('.mstat').textContent=stat;
+    box.appendChild(row);
+  });
+}
 
 // ---- leaderboard: time spent and correct answers, day / week / all time ----
 var BOARD={range:'day',metric:'seconds'};
