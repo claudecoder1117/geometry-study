@@ -1,0 +1,813 @@
+// ---------- Geometry Study client ----------
+var BACKEND=/*__BACKEND__*/'';
+
+// ---- tiny helpers ----
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function fmtDur(sec){sec=Math.max(0,Math.round(sec));if(sec<60)return sec+' sec';var m=Math.round(sec/60);if(m<60)return m+' min';var h=Math.floor(m/60);return h+'h '+(m%60)+'m';}
+function fmtClock(sec){sec=Math.max(0,Math.floor(sec));var m=Math.floor(sec/60);return m+':'+('0'+(sec%60)).slice(-2);}
+function etDate(){try{return new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'});}catch(e){return new Date().toISOString().slice(0,10);}}
+// ---- v2 helpers: answer checking + smooth-scroll following ----
+// Typed answers are compared leniently: "3/2", "1.5", " 3 / 2 " all match.
+function normStr(s){return String(s==null?'':s).toLowerCase().replace(/−/g,'-').replace(/\s+/g,'').replace(/°/g,'');}
+function parseNum(s){
+  s=normStr(s);
+  if(/^-?\d+(\.\d+)?$/.test(s))return parseFloat(s);
+  var m=s.match(/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/);
+  if(m&&parseFloat(m[2])!==0)return parseFloat(m[1])/parseFloat(m[2]);
+  return null;
+}
+function ansEqual(given,correct){
+  var a=parseNum(given),b=parseNum(correct);
+  if(a!==null&&b!==null)return Math.abs(a-b)<1e-9;
+  return normStr(given)===normStr(correct);
+}
+// An MC answer is offered as a type-in ("exact") question only when it is
+// short and purely numeric/coordinate-like — never an equation or a phrase.
+function typeable(s){return typeof s==='string'&&s.length<=16&&/^[-−\d\s.,()/]+$/.test(s);}
+// Smooth-scroll the nearest scrolling container so el is visible — this is
+// what makes the page follow the work as it goes down.
+function scrollFollow(el,block){
+  if(!el)return;
+  setTimeout(function(){try{el.scrollIntoView({behavior:'smooth',block:block||'end'});}catch(e){try{el.scrollIntoView();}catch(e2){}}},40);
+}
+// ---- worked-solution player ----
+// A work step is a string, or {t:'line', op:'− 15 from both sides'} (an
+// operation pill), or {t:'line', why:'Vertical Angles Theorem'} (a reason
+// pill), or {note:'a side comment'}. Lines reveal one at a time on ruled
+// notebook paper, and the view scrolls to follow the newest line.
+var WP=null;
+function workLineEl(step){
+  if(typeof step==='string')step={t:step};
+  var row=document.createElement('div');row.className='wline';
+  if(step.note&&!step.t){row.classList.add('wnote');row.style.display='block';row.textContent=step.note;return row;}
+  var l=document.createElement('span');l.className='wl hand';l.textContent=step.t||'';row.appendChild(l);
+  if(step.op){var o=document.createElement('span');o.className='wop';o.textContent=step.op;row.appendChild(o);}
+  else if(step.why){var w=document.createElement('span');w.className='why2';w.textContent=step.why;row.appendChild(w);}
+  return row;
+}
+function workSetup(host,work,btn){
+  workStopTimer();
+  host.innerHTML='';host.classList.add('workpaper');host.style.display='';
+  var title=document.createElement('div');title.className='wp-title';title.textContent='Worked solution';host.appendChild(title);
+  var els=[];
+  work.forEach(function(s){var el=workLineEl(s);host.appendChild(el);els.push(el);});
+  WP={els:els,idx:-1,timer:null,btn:btn||null};
+}
+function workStopTimer(){if(WP&&WP.timer){clearInterval(WP.timer);WP.timer=null;}}
+function workRevealNext(){
+  if(!WP||WP.idx>=WP.els.length-1)return false;
+  WP.idx++;WP.els[WP.idx].classList.add('show');
+  scrollFollow(WP.els[WP.idx]);
+  return WP.idx<WP.els.length-1;
+}
+function workBtnDone(){
+  if(WP&&WP.btn){WP.btn.textContent='Work shown';WP.btn.disabled=true;}
+}
+function workPause(){
+  workStopTimer();
+  if(!WP)return;
+  if(WP.idx>=WP.els.length-1){workBtnDone();}
+  else if(WP.btn){WP.btn.textContent='Keep going';}
+}
+function workToggle(){
+  if(!WP&&typeof WP_PEND!=='undefined'&&WP_PEND){workSetup($('workbox'),WP_PEND,$('showwork'));WP_PEND=null;}
+  if(!WP)return;
+  if(WP.timer){workPause();return;}
+  if(WP.idx>=WP.els.length-1)return;
+  if(WP.btn)WP.btn.textContent='Pause';
+  if(!workRevealNext()){workPause();return;}
+  WP.timer=setInterval(function(){if(!workRevealNext())workPause();},1000);
+}
+function workShowAll(){
+  if(!WP&&typeof WP_PEND!=='undefined'&&WP_PEND){workSetup($('workbox'),WP_PEND,$('showwork'));WP_PEND=null;}
+  if(!WP)return;
+  workStopTimer();
+  while(WP.idx<WP.els.length-1){WP.idx++;WP.els[WP.idx].classList.add('show');}
+  if(WP.els.length)scrollFollow(WP.els[WP.els.length-1]);
+  workBtnDone();
+}
+
+// ---- screens ----
+function show(id){
+  var els=document.querySelectorAll('.screen');
+  for(var i=0;i<els.length;i++)els[i].classList.remove('on');
+  $(id).classList.add('on');
+}
+
+// ---- routing ----
+// Every screen is a hash route (#/concepts, #/board, ...) so each menu
+// option is its own page and the browser's back button moves between
+// them like a normal site. Navigation functions call nav('<route>')
+// when invoked from the UI; the router sets IN_ROUTE and calls them
+// back to actually render, so call sites never change.
+var IN_ROUTE=false;
+var ROUTE_STACK=[];
+var SESSION_REQ=null; // {pool,title} for a practice session waiting on its route
+var DONE_OK=false;    // s-done is only reachable right after a session ends
+
+function nav(path){
+  var h='#/'+path;
+  if(location.hash===h){route();}
+  else{location.hash=h;}
+}
+function replaceNav(path){
+  var h='#/'+path;
+  if(location.hash===h){route();return;}
+  location.replace(h);
+}
+// "Up" navigation to a parent screen (All concepts, Done, finishing
+// sign-up). If the parent is where we just came from, go back to it;
+// otherwise swap the current history entry for it. Up navigation never
+// pushes: pushing an up-target is what trapped people in two-page
+// loops where the browser back button bounced between the same two
+// screens forever (recap <-> All concepts, done <-> home, ...).
+function goUp(path){
+  var t='#/'+path;
+  if(ROUTE_STACK.length>1&&ROUTE_STACK[ROUTE_STACK.length-2]===t){goBack();return;}
+  if(ROUTE_STACK.length&&ROUTE_STACK[ROUTE_STACK.length-1]===t){route();return;}
+  if(ROUTE_STACK.length)ROUTE_STACK[ROUTE_STACK.length-1]=t;
+  location.replace(t);
+}
+function parseHash(){
+  var h=(location.hash||'').replace(/^#\/?/,'');
+  var parts=h.split('/');
+  return {name:parts[0]||'',arg:parts.slice(1).join('/')||''};
+}
+function goBack(){
+  // In-app back: walk the app's own route stack instead of the browser
+  // history. history.back() is broken inside the Apps Script mirror's
+  // sandboxed frame (the wrapper writes the page with document.write,
+  // so history.back() unloads the app to about:blank instead of
+  // stepping back through the in-app pages). Manual navigation keeps
+  // every in-app back button working everywhere.
+  if(ROUTE_STACK.length>1){ROUTE_STACK.pop();}
+  var prev=ROUTE_STACK.length?ROUTE_STACK[ROUTE_STACK.length-1]:'#/';
+  if(location.hash===prev){route();}
+  else{location.replace(prev);}
+}
+window.addEventListener('hashchange',function(){route();});
+function route(){
+  var r=parseHash();
+  var cur='#/'+(r.name+(r.arg?'/'+r.arg:''));
+  if(ROUTE_STACK.length>1&&ROUTE_STACK[ROUTE_STACK.length-2]===cur){ROUTE_STACK.pop();}
+  else if(ROUTE_STACK[ROUTE_STACK.length-1]!==cur){ROUTE_STACK.push(cur);}
+  var wasPractice=$('s-practice').classList.contains('on');
+  if(r.name!=='waiting')stopWaitPoll();
+  IN_ROUTE=true;
+  try{
+    switch(r.name){
+      case '': show('s-home'); break;
+      case 'signup': show('s-signin'); break;
+      case 'verify': if(PENDING_NAME){showVerify(PENDING_NAME);}else{replaceNav('signup');} break;
+      case 'waiting':
+        if(WAIT_NAME){$('waitname').textContent=WAIT_NAME;$('waitstatus').textContent='Checking…';show('s-waiting');startWaitPoll();}
+        else{replaceNav('signup');}
+        break;
+      case 'unit': startCurrentUnit(); break;
+      case 'topics': showCustom(); break;
+      case 'concepts': showConcepts(); break;
+      case 'concept':
+        if(r.arg&&TOPICS[r.arg]){openConcept(r.arg);}
+        else{replaceNav('concepts');}
+        break;
+      case 'recap':
+        if(RC.id&&TOPICS[RC.id]&&TOPICS[RC.id].recap){renderRecapScreen();}
+        else{replaceNav('concepts');}
+        break;
+      case 'assignments': showAssign(); break;
+      case 'archive': showArchive(); break;
+      case 'board': openBoard(); break;
+      case 'practice':
+        // A pending session request always wins: it means the user just
+        // tapped a practice entry point, even if a stale session object
+        // is still around from earlier navigation.
+        if(SESSION_REQ){var q=SESSION_REQ;SESSION_REQ=null;startPractice(q.pool,q.title);}
+        else if(PR){show('s-practice');}
+        else{replaceNav('');}
+        break;
+      // DONE_OK is consumed on arrival: the done screen can never be
+      // re-entered later (back/forward) with a stale session's stats.
+      case 'done': if(DONE_OK){DONE_OK=false;show('s-done');}else{replaceNav('');} break;
+      default: replaceNav('');
+    }
+  }finally{IN_ROUTE=false;}
+  // Leaving a practice session with the browser buttons ends it quietly;
+  // the time already practiced still counts (it flushes below).
+  if(wasPractice&&r.name!=='practice'&&r.name!=='unit'&&PR){flushTime(false);PR=null;}
+  window.scrollTo(0,0);
+}
+
+// ---- backend API: JSONP (Apps Script web apps don't send CORS headers) ----
+function api(action,params,cb){
+  if(!BACKEND){if(cb)cb({ok:false,error:'no backend'});return;}
+  var c='gscb'+Math.random().toString(36).slice(2);
+  var done=false,s=document.createElement('script');
+  function fin(d){if(done)return;done=true;try{delete window[c];}catch(e){}if(s.parentNode)s.parentNode.removeChild(s);if(cb)cb(d||{ok:false});}
+  window[c]=fin;
+  s.onerror=function(){fin({ok:false,error:'network'});};
+  setTimeout(function(){fin({ok:false,error:'timeout'});},15000);
+  var q='action='+encodeURIComponent(action)+'&callback='+encodeURIComponent(c);
+  for(var k in params){q+='&'+encodeURIComponent(k)+'='+encodeURIComponent(params[k]==null?'':params[k]);}
+  s.src=BACKEND+'?'+q;
+  document.body.appendChild(s);
+}
+
+// ---- identity ----
+var ME=null;
+try{ME=JSON.parse(localStorage.getItem('gs_me')||'null');}catch(e){ME=null;}
+function getDeviceId(){
+  var d=null;try{d=localStorage.getItem('gs_dev');}catch(e){}
+  if(!d){d='d'+Math.random().toString(36).slice(2)+Date.now().toString(36);try{localStorage.setItem('gs_dev',d);}catch(e){}}
+  return d;
+}
+function saveMe(){try{localStorage.setItem('gs_me',JSON.stringify(ME));}catch(e){}}
+function renderIdLine(){
+  var el=$('idline');if(!el)return;
+  if(ME&&ME.token){el.innerHTML='You\'re on the leaderboard as <b>'+esc(ME.name)+'</b> — your practice time and correct answers count.';}
+  else{el.innerHTML='';var w=$('signinwrap');if(w)w.remove();
+    var b=document.createElement('button');b.id='signinwrap';b.className='btn sec';b.textContent='Get on the leaderboard — no email needed';b.onclick=function(){nav('signup');};
+    el.parentNode.insertBefore(b,el.nextSibling);}
+}
+
+// ---- sign-up flow ----
+// Display name format: "First L."  Same-name variant: "First LM." (middle initial).
+function displayName(first,lastI,midI){
+  return first+' '+lastI.toUpperCase()+(midI?midI.toUpperCase():'')+'.';
+}
+function submitSignin(){
+  var f=($('fname').value||'').trim().replace(/\s+/g,' ');
+  var li=($('lini').value||'').trim();
+  var mi=($('midini').value||'').trim();
+  var err=$('signinerr');
+  if(!/^[A-Za-z][A-Za-z'\-]{0,14}$/.test(f)){err.textContent='Enter your first name.';return;}
+  if(!/^[A-Za-z]$/.test(li)){err.textContent='Enter your last initial.';return;}
+  if(mi&&!/^[A-Za-z]$/.test(mi)){err.textContent='Middle initial must be a single letter.';return;}
+  err.textContent='';
+  var name=displayName(f,li,mi);
+  var btn=$('signinbtn');btn.disabled=true;
+  api('checkName',{name:name},function(d){
+    btn.disabled=false;
+    if(!d||!d.ok){err.textContent='Could not reach the leaderboard server. Practice still works.';return;}
+    if(!d.registered){doRegister(name);}
+    else if(ME&&ME.name===name&&ME.token){finishSignup();}
+    else{showVerify(name);}
+  });
+}
+function doRegister(name){
+  var err=$('signinerr');var btn=$('signinbtn');btn.disabled=true;
+  api('register',{name:name,deviceId:getDeviceId()},function(d){
+    btn.disabled=false;
+    if(d&&d.ok){ME={name:name,token:d.token,deviceId:getDeviceId()};saveMe();renderIdLine();checkJoins();finishSignup();}
+    else if(d&&d.error==='taken'){showVerify(name);}
+    else{err.textContent='That did not go through — try again.';}
+  });
+}
+var PENDING_NAME='';
+function showVerify(name){
+  PENDING_NAME=name;
+  if(!IN_ROUTE){nav('verify');return;}
+  $('verifyname').textContent=name;show('s-verify');
+}
+// Leaving the sign-up flow for home: an up move, never a push — and
+// the flow's transient state is cleared, so back/forward can never
+// land on a live verify/waiting screen again (the waiting screen used
+// to re-approve and bounce you forward to home by itself).
+function finishSignup(){
+  WAIT_NAME='';PENDING_NAME='';stopWaitPoll();
+  goUp('');
+}
+// "That's me": create a join request; the account owner's device approves.
+function imOwner(){
+  api('requestJoin',{name:PENDING_NAME,deviceId:getDeviceId()},function(d){
+    if(d&&d.ok&&d.status==='approved'&&d.token){
+      // device was already approved on this account earlier
+      ME={name:PENDING_NAME,token:d.token,deviceId:getDeviceId()};saveMe();renderIdLine();checkJoins();finishSignup();return;
+    }
+    WAIT_NAME=PENDING_NAME;
+    nav('waiting');
+  });
+}
+function notOwner(){
+  // show the middle-initial field so a different person can sign up separately
+  $('midwrap').style.display='';
+  $('signinerr').textContent='';
+  PENDING_NAME='';
+  replaceNav('signup');
+}
+var WAIT_NAME='', _waitPoll=null;
+function startWaitPoll(){
+  stopWaitPoll();
+  _waitPoll=setInterval(function(){
+    if(!WAIT_NAME)return;
+    api('joinStatus',{name:WAIT_NAME,deviceId:getDeviceId()},function(d){
+      if(!d||!d.ok)return;
+      if(d.status==='approved'&&d.token){
+        var nm=WAIT_NAME;
+        ME={name:nm,token:d.token,deviceId:getDeviceId()};saveMe();renderIdLine();checkJoins();finishSignup();
+      }else if(d.status==='denied'){
+        stopWaitPoll();
+        $('waitstatus').innerHTML='Request denied. If that was a mistake, ask them to approve it next time you are together, then <a href="#" onclick="imOwner();return false;" style="color:#1d4ed8">re-request</a>.';
+      }
+    });
+  },8000);
+}
+function stopWaitPoll(){if(_waitPoll){clearInterval(_waitPoll);_waitPoll=null;}}
+function cancelWait(){stopWaitPoll();WAIT_NAME='';PENDING_NAME='';goUp('');}
+
+// ---- account-owner join approvals ----
+// The account owner's device checks for pending join requests on open
+// and every minute, and can approve/deny them.
+function checkJoins(){
+  if(!ME||!ME.token||!BACKEND)return;
+  api('pendingJoins',{token:ME.token,deviceId:getDeviceId()},function(d){
+    var box=$('joinbanner');
+    if(!d||!d.ok||!d.pending||!d.pending.length){if(box)box.style.display='none';return;}
+    var h='<div class="t">Join requests</div>';
+    d.pending.forEach(function(r){
+      h+='<div style="margin:8px 0">A new device wants to join your account <span class="bsub">(requested '+esc(r.created)+')</span><br>'
+        +'<button class="btn small" onclick="resolveJoin(\''+esc(r.deviceId)+'\',\'approve\')">Approve</button> '
+        +'<button class="btn small" onclick="resolveJoin(\''+esc(r.deviceId)+'\',\'deny\')">Deny</button></div>';
+    });
+    box.innerHTML=h;box.style.display='';
+  });
+}
+function resolveJoin(reqDeviceId,decision){
+  api('resolveJoin',{token:ME.token,deviceId:getDeviceId(),reqDeviceId:reqDeviceId,decision:decision},function(){checkJoins();});
+}
+setInterval(function(){checkJoins();},60000);
+
+// ---- topic pools ----
+function allSlugs(){return (MANIFEST.active||[]).concat(MANIFEST.archive||[]);}
+function topicIdsForUnit(unit){return allSlugs().filter(function(s){var t=TOPICS[s];return t&&t.units&&t.units.indexOf(unit)>=0;});}
+function currentPool(){return topicIdsForUnit(MANIFEST.currentUnit||'');}
+
+// ---- modes ----
+function startCurrentUnit(){
+  if(!IN_ROUTE){nav('unit');return;}
+  var pool=currentPool();
+  if(!pool.length){
+    $('nounittitle').textContent='Unit '+MANIFEST.currentUnit+' — Current Unit';
+    $('nounitmsg').textContent='No Unit '+MANIFEST.currentUnit+' topics yet — new topics are added here as the unit is posted.';
+    show('s-nounit');return;
+  }
+  startPractice(pool,'Current Unit');
+}
+function showCustom(){
+  if(!IN_ROUTE){nav('topics');return;}
+  var box=$('topicchecks');box.innerHTML='';
+  allSlugs().forEach(function(s){
+    var t=TOPICS[s];if(!t)return;
+    var l=document.createElement('label');l.className='chk';
+    var c=document.createElement('input');c.type='checkbox';c.value=s;c.checked=true;
+    var sp=document.createElement('span');sp.textContent=t.name;
+    l.appendChild(c);l.appendChild(sp);box.appendChild(l);
+  });
+  show('s-custom');
+}
+function startCustom(){
+  var sel=[];
+  var boxes=$('topicchecks').querySelectorAll('input[type=checkbox]');
+  for(var i=0;i<boxes.length;i++)if(boxes[i].checked)sel.push(boxes[i].value);
+  if(!sel.length){$('customerr').textContent='Pick at least one topic.';return;}
+  $('customerr').textContent='';
+  startPractice(sel,'Your Topics');
+}
+function showConcepts(){
+  if(!IN_ROUTE){nav('concepts');return;}
+  var box=$('conceptlist');box.innerHTML='';
+  allSlugs().forEach(function(s){
+    var t=TOPICS[s];if(!t)return;
+    var b=document.createElement('button');b.className='listrow';
+    b.innerHTML='<span class="grow"><span class="t">'+esc(t.name)+'</span><br><span class="d">step-by-step recap + practice</span></span><span class="chev">&rsaquo;</span>';
+    (function(id){b.onclick=function(){openConcept(id);};})(s);
+    box.appendChild(b);
+  });
+  show('s-concepts');
+}
+function showAssign(){
+  if(!IN_ROUTE){nav('assignments');return;}
+  var box=$('assignlist');box.innerHTML='';
+  (MANIFEST.assignmentSets||[]).forEach(function(set){
+    var ids=(set.topics||[]).filter(function(s){return TOPICS[s];});
+    var b=document.createElement('button');b.className='listrow';
+    var names=ids.map(function(s){return TOPICS[s].name;}).join(' · ');
+    if(!ids.length){
+      b.disabled=true;b.style.opacity='.5';b.style.cursor='default';
+      b.innerHTML='<span class="grow"><span class="t">'+esc(set.name)+'</span><br><span class="d">No problems posted yet</span></span>';
+    }else{
+      b.innerHTML='<span class="grow"><span class="t">'+esc(set.name)+'</span><br><span class="d">'+esc(names)+'</span></span><span class="chev">&rsaquo;</span>';
+      (function(pool,name){b.onclick=function(){startPractice(pool,name);};})(ids,set.name);
+    }
+    box.appendChild(b);
+  });
+  show('s-assign');
+}
+function showArchive(){
+  if(!IN_ROUTE){nav('archive');return;}
+  var box=$('archivelist');box.innerHTML='';
+  var slugs=MANIFEST.archive||[];
+  if(!slugs.length){box.innerHTML='<p class="sub">Nothing here yet — topics from past units will show up here.</p>';}
+  slugs.forEach(function(s){
+    var t=TOPICS[s];if(!t)return;
+    var b=document.createElement('button');b.className='listrow';
+    b.innerHTML='<span class="grow"><span class="t">'+esc(t.name)+'</span><br><span class="d">Unit '+(t.units||[]).join(', ')+'</span></span><span class="chev">&rsaquo;</span>';
+    (function(id,name){b.onclick=function(){startPractice([id],name);};})(s,t.name);
+    box.appendChild(b);
+  });
+  show('s-archive');
+}
+
+// ---- concepts + notebook recap ----
+// The recap is one continuous notebook page: steps stack downward, and
+// each step's worked example is written out line by line (like a person
+// working down the page) while the view smooth-scrolls to follow.
+var RC={id:null,chunks:[],pos:-1};
+function openConcept(id){
+  if(!IN_ROUTE){RC.id=id;nav('concept/'+id);return;}
+  RC.id=id;
+  var t=TOPICS[id];
+  $('conceptname').textContent=t.name;
+  $('conceptdesc').textContent=t.recap?t.recap.intro:'';
+  show('s-concept');
+}
+function startRecap(id){
+  RC.id=id;
+  if(!IN_ROUTE){nav('recap');return;}
+  renderRecapScreen();
+}
+// A recap step's example lines: 'a → b → c' chains are split so each
+// stage of the work lands on its own line of the notebook.
+function recapLines(step){
+  var out=[];
+  (step.ex||[]).forEach(function(line){
+    if(line.indexOf(' → ')>-1){line.split(' → ').forEach(function(seg){out.push(seg.trim());});}
+    else out.push(line);
+  });
+  return out;
+}
+function renderRecapScreen(){
+  var old=$('tryone');if(old)old.remove();
+  var t=TOPICS[RC.id];if(!t||!t.recap)return;
+  var r=t.recap;
+  $('recaptitle').textContent=r.title;
+  $('recapintro').textContent=r.intro;
+  var nb=$('nb');nb.innerHTML='';nb.scrollTop=0;
+  RC.chunks=[];RC.pos=-1;
+  r.steps.forEach(function(s,i){
+    RC.chunks.push({k:'head',i:i});
+    recapLines(s).forEach(function(L){RC.chunks.push({k:'line',t:L});});
+  });
+  var b=$('recapnext');b.style.display='';b.textContent='Start the recap →';
+  show('s-recap');
+}
+function recapNext(){
+  var t=TOPICS[RC.id];if(!t||!t.recap)return;
+  var r=t.recap;
+  RC.pos++;
+  if(RC.pos>=RC.chunks.length){recapTryOne();return;}
+  var c=RC.chunks[RC.pos],nb=$('nb');
+  if(c.k==='head'){
+    var s=r.steps[c.i];
+    var d=document.createElement('div');d.className='wstep';
+    d.innerHTML='<div class="wnum">Step '+(c.i+1)+' of '+r.steps.length+'</div><h3>'+esc(s.h)+'</h3><div class="wbody">'+esc(s.body)+'</div>';
+    nb.appendChild(d);
+    scrollFollow(d,'nearest');
+  }else{
+    var el=workLineEl(c.t);nb.appendChild(el);
+    requestAnimationFrame(function(){el.classList.add('show');});
+    scrollFollow(el);
+  }
+  var nxt=RC.chunks[RC.pos+1];
+  $('recapnext').textContent=!nxt?'Try one →':(nxt.k==='head'?'Next step →':'Next line →');
+}
+// End of the recap: one real generated problem (multiple choice, or
+// type-in when the answer is a short numeric one), answered and checked,
+// with the worked solution available — then clear exits.
+var TRY=null;
+function recapTryOne(){
+  var t=TOPICS[RC.id];
+  var p=t.generate();
+  $('recapnext').style.display='none';
+  var old=$('tryone');if(old)old.remove();
+  var tg=document.createElement('div');tg.id='tryone';tg.className='card';
+  tg.innerHTML='<span class="tag">'+esc(t.tag)+'</span><div class="wp-title" style="line-height:1.4;margin-bottom:6px">Try one</div><div id="tqtext" style="font-size:18px;line-height:1.5"></div><div id="tzone"></div><div id="tfeed" style="min-height:26px;text-align:center;font-weight:600;margin:8px 0 2px"></div><div id="twork"></div><div id="tafter" style="display:none"><button class="btn big" onclick="startPractice([RC.id],TOPICS[RC.id].name)">Practice this concept</button><button class="btn sec" onclick="recapTryOne()">Try another one</button><button class="btn sec" onclick="goUp(\'concepts\')">All concepts</button></div>';
+  var nb=$('nb');nb.parentNode.insertBefore(tg,nb.nextSibling);
+  scrollFollow(tg,'nearest');
+  TRY={p:p,answered:false};
+  $('tqtext').textContent=p.q;
+  var zone=$('tzone');zone.innerHTML='';
+  if(typeable(p.choices[p.answer])&&Math.random()<0.35){
+    TRY.kind='exact';
+    var row=document.createElement('div');row.className='exactrow';
+    row.innerHTML='<input type="text" id="texact" placeholder="Type your answer" autocomplete="off"><button class="btn" id="tcheck">Check</button>';
+    zone.appendChild(row);
+    $('tcheck').onclick=tryExact;
+    $('texact').addEventListener('keydown',function(e){if(e.key==='Enter')tryExact();});
+  }else{
+    TRY.kind='mc';
+    var box=document.createElement('div');box.className='answers';box.id='tanswers';
+    p.choices.forEach(function(c,i){
+      var b=document.createElement('button');b.className='btn';b.textContent=c;
+      b.onclick=function(){tryMC(i);};
+      box.appendChild(b);
+    });
+    zone.appendChild(box);
+  }
+}
+function tryFinish(ok){
+  var p=TRY.p;TRY.answered=true;
+  var f=$('tfeed');
+  if(ok){f.textContent='Correct.';f.style.color='#15803d';}
+  else{f.textContent='Not quite — the answer is '+p.choices[p.answer]+'.';f.style.color='#b91c1c';}
+  if(p.work&&p.work.length){
+    var host=$('twork');
+    var btn=document.createElement('button');btn.className='btn sec';btn.textContent='Show the work';
+    host.appendChild(btn);
+    var paper=document.createElement('div');paper.style.display='none';
+    host.appendChild(paper);
+    btn.onclick=function(){workSetup(paper,p.work,btn);workToggle();};
+  }
+  $('tafter').style.display='';
+  scrollFollow($('tafter'));
+}
+function tryMC(i){
+  if(!TRY||TRY.answered)return;
+  var p=TRY.p;
+  var btns=$('tanswers').querySelectorAll('.btn');
+  for(var j=0;j<btns.length;j++)btns[j].disabled=true;
+  btns[p.answer].classList.add('right');
+  if(i!==p.answer)btns[i].classList.add('wrongpick');
+  tryFinish(i===p.answer);
+}
+function tryExact(){
+  if(!TRY||TRY.answered)return;
+  var inp=$('texact');var v=(inp.value||'').trim();if(!v)return;
+  inp.disabled=true;
+  var ok=ansEqual(v,TRY.p.choices[TRY.p.answer]);
+  inp.classList.add(ok?'rightin':'wrongin');
+  tryFinish(ok);
+}
+
+
+// ---- practice engine: four question formats ----
+// Multiple choice (the classic), exact (type the answer in), flashcards
+// (vocabulary, tap to flip, self-graded), and prove (build a short proof
+// by picking the reason for each step). Any format can be followed by a
+// worked solution on notebook paper when the generator provides one.
+var PR=null; // {pool,title,answered,correct,elapsed,flushedSecs,flushedCorrect,current}
+function startPractice(topicIds,title){
+  topicIds=topicIds.filter(function(s){return TOPICS[s];});
+  if(!topicIds.length)return;
+  if(!IN_ROUTE){SESSION_REQ={pool:topicIds,title:title};nav('practice');return;}
+  PR={pool:topicIds,title:title,answered:0,correct:0,elapsed:0,flushedSecs:0,flushedCorrect:0,current:null};
+  $('prtitle').innerHTML='<b>'+esc(title)+'</b>';
+  show('s-practice');
+  nextQ();
+}
+var WP_PEND=null; // worked solution waiting for the "Show the work" tap
+function nextQ(){
+  workStopTimer();WP=null;WP_PEND=null;
+  var wb=$('workbox');wb.style.display='none';wb.innerHTML='';wb.classList.remove('workpaper');
+  $('workbtns').style.display='none';
+  var sw=$('showwork');sw.disabled=false;sw.textContent='Show the work';
+  $('feed').textContent='';$('feed').className='';
+  $('prnext').style.display='none';
+  var tid=PR.pool[Math.floor(Math.random()*PR.pool.length)];
+  var t=TOPICS[tid];
+  $('ptag').textContent=t.tag;
+  if(t.generateProve&&Math.random()<0.35){
+    var pv=t.generateProve();
+    PR.current={kind:'prove',pv:pv,step:0,clean:true,p:null};
+    renderProve(pv);
+  }else if(t.vocab&&t.vocab.length&&Math.random()<0.3){
+    var v=t.vocab[Math.floor(Math.random()*t.vocab.length)];
+    PR.current={kind:'flash',v:v,p:null};
+    renderFlash(t,v);
+  }else{
+    var p=t.generate();
+    $('qtext').textContent=p.q;
+    if(typeable(p.choices[p.answer])&&Math.random()<0.35){
+      PR.current={kind:'exact',p:p};
+      renderExact();
+    }else{
+      PR.current={kind:'mc',p:p};
+      renderMC(p);
+    }
+  }
+  updatePrStats();
+  var sc=$('s-practice');if(sc)sc.scrollTo({top:0,behavior:'smooth'});
+}
+function completeQuestion(ok,answerText,noMsg){
+  var cur=PR.current;if(!cur)return;PR.current=null;
+  PR.answered++;if(ok)PR.correct++;
+  var f=$('feed');
+  if(answerText){f.textContent=ok?'Correct.':'Not quite — the answer is '+answerText+'.';}
+  else{f.textContent=ok?'Correct.':(noMsg||'Not quite.');}
+  f.className=ok?'ok':'no';
+  if(cur.p&&cur.p.work&&cur.p.work.length){
+    WP_PEND=cur.p.work;
+    $('workbtns').style.display='flex';
+    var b=$('showwork');b.disabled=false;b.textContent='Show the work';
+  }
+  $('prnext').style.display='';
+  updatePrStats();
+  scrollFollow($('prnext'),'nearest');
+}
+// -- multiple choice --
+function renderMC(p){
+  var zone=$('qzone');zone.innerHTML='';
+  var box=document.createElement('div');box.className='answers';box.id='answers';
+  p.choices.forEach(function(c,i){
+    var b=document.createElement('button');b.className='btn';b.textContent=c;
+    b.onclick=function(){answerMC(i);};
+    box.appendChild(b);
+  });
+  zone.appendChild(box);
+}
+function answerMC(i){
+  var cur=PR.current;if(!cur||cur.kind!=='mc')return;
+  var p=cur.p;
+  var btns=$('answers').querySelectorAll('.btn');
+  for(var j=0;j<btns.length;j++)btns[j].disabled=true;
+  btns[p.answer].classList.add('right');
+  if(i!==p.answer)btns[i].classList.add('wrongpick');
+  completeQuestion(i===p.answer,p.choices[p.answer]);
+}
+// -- exact (typed) answers --
+function renderExact(){
+  var zone=$('qzone');zone.innerHTML='';
+  var row=document.createElement('div');row.className='exactrow';
+  row.innerHTML='<input type="text" id="exactin" placeholder="Type your answer" autocomplete="off"><button class="btn" id="exactbtn">Check</button>';
+  zone.appendChild(row);
+  $('exactbtn').onclick=answerExact;
+  $('exactin').addEventListener('keydown',function(e){if(e.key==='Enter')answerExact();});
+}
+function answerExact(){
+  var cur=PR.current;if(!cur||cur.kind!=='exact')return;
+  var inp=$('exactin');var v=(inp.value||'').trim();if(!v)return;
+  inp.disabled=true;
+  var p=cur.p;
+  var ok=ansEqual(v,p.choices[p.answer]);
+  inp.classList.add(ok?'rightin':'wrongin');
+  completeQuestion(ok,p.choices[p.answer]);
+}
+// -- flashcards --
+function renderFlash(t,v){
+  $('qtext').textContent='Flashcard — tap the card to flip it, then grade yourself honestly.';
+  var zone=$('qzone');zone.innerHTML='';
+  var wrap=document.createElement('div');wrap.className='flashwrap';
+  var fl=document.createElement('div');fl.className='flash';
+  fl.innerHTML='<div class="face front"><div class="flabel">'+esc(t.tag)+' · vocabulary</div><div class="ftext big"></div><div class="flabel" style="margin:10px 0 0">tap to flip</div></div><div class="face back"><div class="flabel">what it means</div><div class="ftext"></div></div>';
+  fl.querySelector('.front .ftext').textContent=v.f;
+  fl.querySelector('.back .ftext').textContent=v.b;
+  fl.onclick=function(){
+    if(fl.classList.contains('flipped'))return;
+    fl.classList.add('flipped');
+    var g=document.createElement('div');g.className='gradebtns';g.id='gradebtns';
+    g.innerHTML='<button class="btn" id="gknow">Got it</button><button class="btn sec" id="gstill">Still learning</button>';
+    zone.appendChild(g);
+    $('gknow').onclick=function(){gradeFlash(true);};
+    $('gstill').onclick=function(){gradeFlash(false);};
+  };
+  wrap.appendChild(fl);zone.appendChild(wrap);
+}
+function gradeFlash(know){
+  var cur=PR.current;if(!cur||cur.kind!=='flash')return;
+  var g=$('gradebtns');if(g)g.remove();
+  completeQuestion(know,null,know?null:'No problem — that card will keep coming around.');
+}
+// -- prove: pick the reason for each step of a short proof --
+function renderProve(pv){
+  $('qtext').textContent=pv.q;
+  var zone=$('qzone');zone.innerHTML='';
+  var tbl=document.createElement('div');tbl.className='proof';
+  pv.steps.forEach(function(s,i){
+    var row=document.createElement('div');row.className='prow';
+    row.innerHTML='<div class="pstmt"><span class="pno">'+(i+1)+'.</span>'+esc(s.text)+'</div><div class="preason" id="preason'+i+'">?</div>';
+    tbl.appendChild(row);
+  });
+  zone.appendChild(tbl);
+  var opts=document.createElement('div');opts.className='ropts';opts.id='ropts';
+  zone.appendChild(opts);
+  proveStepUI();
+}
+function proveStepUI(){
+  var cur=PR.current;if(!cur||cur.kind!=='prove')return;
+  var pv=cur.pv,i=cur.step;
+  var cell=$('preason'+i);if(!cell)return;
+  cell.textContent='Pick the reason →';cell.classList.add('active');
+  var box=$('ropts');box.innerHTML='';
+  var label=document.createElement('div');
+  label.style.cssText='width:100%;font-size:13px;font-weight:700;letter-spacing:.5px;color:var(--mut);text-transform:uppercase';
+  label.textContent='Why is step '+(i+1)+' true?';
+  box.appendChild(label);
+  pv.steps[i].options.forEach(function(o,oi){
+    var b=document.createElement('button');b.className='ropt';b.textContent=o;
+    b.onclick=function(){provePick(oi,b);};
+    box.appendChild(b);
+  });
+  scrollFollow(box,'nearest');
+}
+function provePick(oi,btn){
+  var cur=PR.current;if(!cur||cur.kind!=='prove')return;
+  var pv=cur.pv,i=cur.step,s=pv.steps[i];
+  var cell=$('preason'+i);
+  if(oi===s.answer){
+    btn.classList.add('right');
+    var btns=$('ropts').querySelectorAll('.ropt');
+    for(var j=0;j<btns.length;j++)btns[j].disabled=true;
+    cell.textContent=s.options[s.answer];cell.classList.remove('active');cell.classList.add('done');
+    cur.step++;
+    if(cur.step>=pv.steps.length){
+      $('ropts').innerHTML='';
+      completeQuestion(cur.clean,null,cur.clean?null:'Proof finished — a couple of reasons needed a second try. The finished proof is above.');
+    }else{
+      setTimeout(proveStepUI,380);
+    }
+  }else{
+    cur.clean=false;
+    btn.classList.add('wrongpick');btn.disabled=true;
+    cell.textContent='Not that one — try again';cell.classList.remove('active');cell.classList.add('miss');
+  }
+}
+function updatePrStats(){
+  $('prstats').textContent='Answered '+PR.answered+' · Correct '+PR.correct;
+  $('prtime').textContent=fmtClock(PR.elapsed);
+}
+function endPractice(){
+  workStopTimer();
+  flushTime(false);
+  var pct=PR&&PR.answered?Math.round(100*PR.correct/PR.answered):0;
+  $('donestats').innerHTML=
+    '<div class="stat"><span>Questions answered</span><b>'+(PR?PR.answered:0)+'</b></div>'+
+    '<div class="stat"><span>Correct</span><b>'+(PR?PR.correct:0)+' ('+pct+'%)</b></div>'+
+    '<div class="stat"><span>Time practiced</span><b>'+fmtDur(PR?PR.elapsed:0)+'</b></div>';
+  PR=null;
+  DONE_OK=true;
+  if(!IN_ROUTE){nav('done');return;}
+  show('s-done');
+}
+
+// ---- time + correct tracking ----
+// Time accrues only while a practice session is open and the tab is visible.
+// Every ~20 seconds (and on session end / page hide) the delta is sent to the
+// backend with the account token.
+setInterval(function(){
+  if(PR&&document.visibilityState==='visible'){PR.elapsed++;updatePrStats();}
+},1000);
+setInterval(function(){flushTime(false);},20000);
+window.addEventListener('pagehide',function(){flushTime(true);});
+function flushTime(beacon){
+  if(!PR)return;
+  var secs=PR.elapsed-PR.flushedSecs, cor=PR.correct-PR.flushedCorrect;
+  PR.flushedSecs=PR.elapsed;PR.flushedCorrect=PR.correct;
+  if(!ME||!ME.token||!BACKEND)return;
+  if(secs<=0&&cor<=0)return;
+  var params={token:ME.token,seconds:secs,correct:cor};
+  if(beacon&&navigator.sendBeacon){
+    var q='action=logTime&token='+encodeURIComponent(params.token)+'&seconds='+secs+'&correct='+cor;
+    navigator.sendBeacon(BACKEND+'?'+q);
+  }else{api('logTime',params,function(){});}
+}
+
+// ---- leaderboard: time spent and correct answers, day / week / all time ----
+var BOARD={range:'day',metric:'seconds'};
+function openBoard(){
+  if(!IN_ROUTE){nav('board');return;}
+  if(!ME||!ME.token){
+    var box=$('boardrows');
+    box.innerHTML='<p class="sub">The leaderboard is for people who signed up — it takes ten seconds and needs no email, just your first name and last initial.</p>';
+    var b=document.createElement('button');b.className='btn sec';b.textContent='Get on the leaderboard';b.onclick=function(){nav('signup');};
+    box.appendChild(b);show('s-board');return;
+  }
+  show('s-board');loadBoard();
+}
+function setBoard(r,m){if(r)BOARD.range=r;if(m)BOARD.metric=m;loadBoard();}
+function loadBoard(){
+  var box=$('boardrows');if(!box)return;
+  box.innerHTML='<p class="sub">Loading…</p>';
+  var rs=document.querySelectorAll('#s-board [data-r]');
+  for(var i=0;i<rs.length;i++)rs[i].classList.toggle('on',rs[i].getAttribute('data-r')===BOARD.range);
+  var ms=document.querySelectorAll('#s-board [data-m]');
+  for(var j=0;j<ms.length;j++)ms[j].classList.toggle('on',ms[j].getAttribute('data-m')===BOARD.metric);
+  api('board',{range:BOARD.range,metric:BOARD.metric},function(d){
+    if(!d||!d.ok||!d.rows||!d.rows.length){box.innerHTML='<p class="sub">No entries yet.</p>';return;}
+    var h='';
+    d.rows.forEach(function(r,i){
+      var medal=i===0?'1':i===1?'2':i===2?'3':(i+1);
+      var val=BOARD.metric==='seconds'?fmtDur(r.value):r.value+' correct';
+      var you=ME&&r.name===ME.name?' <b>(you)</b>':'';
+      h+='<div class="brow"><span class="bmedal">'+medal+'</span><span class="bname">'+esc(r.name)+you+'</span><span class="bval">'+val+'</span></div>';
+    });
+    box.innerHTML=h;
+  });
+}
+
+// ---- init ----
+(function(){
+  var u=$('unitlbl');if(u)u.textContent='Unit '+MANIFEST.currentUnit;
+  renderIdLine();
+  if(ME&&ME.token)checkJoins();
+  route();
+})();
