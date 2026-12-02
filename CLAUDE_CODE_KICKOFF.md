@@ -99,9 +99,14 @@ Question generation is two-track, and it happens once per topic, then cached
 
 ## Before you paste the prompt
 
-1. Clone the `geometry-study` repo locally and open it in Claude Code.
-2. Copy `BRIEF.md` from this folder into the repo root first, so Claude
-   Code can read it.
+1. Clone the `geometry-study` repo's `source` branch locally and open it in
+   Claude Code: `git clone -b source
+   https://github.com/claudecoder1117/geometry-study.git`
+   (Dec 2, 2026: the source now lives on that branch — main only holds the
+   built `index.html`. The deploy script only ever touches `index.html` on
+   main, so the source branch is safe from deploys.)
+2. `BRIEF.md` and this file are already in the repo root on that branch —
+   no copying needed.
 3. Do not touch the live deploy until step 1 checks out locally.
 
 ## Paste this into Claude Code (session 1)
