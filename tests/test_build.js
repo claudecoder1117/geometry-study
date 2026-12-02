@@ -47,6 +47,12 @@ check(/function logAttempt\(/.test(html) && /function flushAttempts\(/.test(html
 check(/PR\.answered\+\+;if\(ok\)PR\.correct\+\+;\s*logAttempt\(cur\.topic,/.test(html), 'every graded practice question logs an attempt');
 check(/TRY\.answered=true;\s*logAttempt\(RC\.id,/.test(html), 'the recap "Try one" logs an attempt');
 
+// ---- the mastery view is wired in and gated ----
+check(/__MASTERY_START__[\s\S]*function masteryOf\([\s\S]*__MASTERY_END__/.test(html), 'mastery math present in the build');
+check(/id="masterycard"[^>]*style="display:none"/.test(html), 'My Mastery card starts hidden');
+check(/case 'mastery': if\(masteryAllowed\(\)\)\{openMastery\(\);\}else\{replaceNav\(''\);\}/.test(html), '#/mastery is gated by masteryAllowed()');
+check(/var MASTERY_PREVIEW=\[[^\]]*\];/.test(html), 'preview account list present');
+
 // ---- no history.back() calls (comments mentioning it are fine) ----
 const code = (s) => s.split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n');
 check(!/history\.back\s*\(/.test(code(html)), 'no history.back() call in the built app');

@@ -6,6 +6,7 @@
 cd "$(dirname "$0")/.." || exit 1
 set -e
 node tests/test_topics.js
+node tests/test_mastery.js
 node tests/test_backend.js
 node tests/test_build.js
 node tests/test_attempts_browser.js

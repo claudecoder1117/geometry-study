@@ -34,6 +34,7 @@ h2{font-size:24px;margin:20px 0 4px;font-weight:800;letter-spacing:-.3px;}
 .ic-d{background:#f2e9fd;color:#7e22ce;}
 .ic-e{background:#e0f4f7;color:#0e7490;}
 .ic-f{background:#fdf3d3;color:#8a6d00;}
+.ic-g{background:#fce7f3;color:#be185d;}
 .mtxt{flex:1;min-width:0;}
 .mt{display:block;font-size:17px;font-weight:700;color:var(--ink);}
 .md{display:block;font-size:13.5px;color:var(--mut);margin-top:2px;line-height:1.4;}
@@ -83,6 +84,22 @@ input:focus{outline:none;border-color:var(--acc);background:#fff;}
 .bmedal{font-size:16px;min-width:30px;text-align:center;color:var(--gold);font-weight:800;}
 .bname{flex:1;font-size:16px;}
 .bval{font-weight:700;color:var(--acc);}
+.mrow{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;}
+.mhead{display:flex;align-items:center;gap:10px;}
+.mname{flex:1;font-size:16px;font-weight:700;}
+.mchip{flex:none;font-size:11.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;padding:4px 10px;border-radius:999px;}
+.m-weak .mchip{background:var(--badbg);color:var(--bad);}
+.m-shaky .mchip{background:#fdf2dd;color:#b45309;}
+.m-mastered .mchip{background:var(--okbg);color:var(--ok);}
+.m-new .mchip{background:#eef1f7;color:var(--mut);}
+.mbar{position:relative;height:8px;border-radius:999px;background:#eef1f7;margin:10px 0 7px;overflow:hidden;}
+.mfill{height:100%;border-radius:999px;}
+.m-weak .mfill{background:var(--bad);}
+.m-shaky .mfill{background:#d97706;}
+.m-mastered .mfill{background:var(--ok);}
+.mtick{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(24,34,56,.22);}
+.mstat{font-size:13.5px;color:var(--mut);}
+.mlegend{margin-top:12px;font-size:13px;}
 .tglrow{display:flex;gap:8px;margin:8px 0;}
 .tglrow .btn{background:#e7ecf7;color:var(--mut);box-shadow:none;opacity:.65;}
 .tglrow .btn.on{opacity:1;background:linear-gradient(135deg,#2f6bff,#1d4ed8);color:#fff;}
@@ -283,6 +300,11 @@ input.wrongin{border-color:var(--bad)!important;background:var(--badbg);animatio
       <span class="mtxt"><span class="mt">Practice the Current Unit</span><span class="md">Mixed questions from the unit you're on now</span></span>
       <span class="chev">&rsaquo;</span>
     </button>
+    <button class="menucard" id="masterycard" onclick="openMastery()" style="display:none">
+      <span class="mic ic-g"><svg viewBox="0 0 24 24"><path d="M5 20v-5"/><path d="M12 20V10"/><path d="M19 20V4"/></svg></span>
+      <span class="mtxt"><span class="mt">My Mastery</span><span class="md">Weak, shaky, or mastered, concept by concept</span></span>
+      <span class="chev">&rsaquo;</span>
+    </button>
     <button class="menucard" onclick="showConcepts()">
       <span class="mic ic-b"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5V5.5"/><path d="M20 18H6.5"/></svg></span>
       <span class="mtxt"><span class="mt">Learn a Concept</span><span class="md">Recaps with worked examples, then practice</span></span>
@@ -441,6 +463,15 @@ input.wrongin{border-color:var(--bad)!important;background:var(--badbg);animatio
   </div>
   <div id="boardrows" style="margin-top:8px"></div>
   <button class="btn sec" onclick="loadBoard()">Refresh</button>
+  <button class="backbtn" onclick="goBack()">&larr; Back</button>
+</div>
+
+<div class="screen" id="s-mastery">
+  <h2 id="masterytitle">My Mastery</h2>
+  <p class="sub">From every question you've answered. Newer answers count more.</p>
+  <div id="masteryrows"></div>
+  <p class="sub mlegend"><b>Weak</b> under 70% · <b>Shaky</b> 70–85% · <b>Mastered</b> over 85% with your last 3 right</p>
+  <button class="btn sec" onclick="loadMastery()">Refresh</button>
   <button class="backbtn" onclick="goBack()">&larr; Back</button>
 </div>
 

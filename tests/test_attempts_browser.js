@@ -17,6 +17,9 @@
 //   6. auto-update: a new build is picked up, but never mid-session
 //   7. mirror-style load (the app document.write()-ten into an iframe, the
 //      way the Apps Script mirror serves it): the attempt log works there
+//   8. the mastery view: only the preview account sees it; one row per
+//      Unit 4 concept with the right band; answers not uploaded yet count,
+//      and aren't double-counted once they upload
 //
 // Needs Playwright with Chromium installed:
 //   NODE_PATH=/path/to/node_modules node tests/test_attempts_browser.js
@@ -78,6 +81,8 @@ async function harness(browser, opts = {}) {
     const req = route.request();
     const params = Object.fromEntries(new URL(req.url()).searchParams);
     if (opts.dropBeacons && req.method() === 'POST') { st.dropped = (st.dropped || 0) + 1; return route.abort(); }
+    if (st.failLogAttempts && params.action === 'logAttempts' && params.callback)
+      return route.fulfill({ status: 200, contentType: 'application/javascript', body: `${params.callback}({"ok":false,"error":"down"});` });
     const r = req.method() === 'POST' ? st.be.post(params) : st.be.get(params);
     st.calls.push({ method: req.method(), action: params.action, re: params.re, urlLen: req.url().length,
       result: r.jsonp !== undefined ? r.jsonp.replace(/^[^(]*\(|\);$/g, '') : JSON.stringify(r) });
@@ -324,6 +329,64 @@ const queueLen = (f) => f.evaluate(() => JSON.parse(localStorage.getItem('gs_aq'
       await f.evaluate(() => goBack());
       await sleep(300);
       check(await f.evaluate(() => !!document.querySelector('.screen.on') && location.href !== 'about:blank'), 'mirror-style: in-app back keeps the app loaded');
+      allErrors.push(...st.errors);
+      await ctx.close();
+    }
+
+    // ---- 8. mastery view: only the preview account, per concept, current ----
+    {
+      const { ctx, page, st } = await harness(browser, { html: HTML });
+      await page.goto(APP);
+      await signUp(page, 'Tess', 'Q');
+      check(!(await page.isVisible('#masterycard')), 'other students do not see My Mastery');
+      await page.evaluate(() => nav('mastery'));
+      await page.waitForSelector('#s-home.on');
+      check(!(await page.isVisible('#s-mastery')), 'other students sent home from #/mastery');
+      allErrors.push(...st.errors);
+      await ctx.close();
+    }
+    {
+      const { ctx, page, st } = await harness(browser, { html: HTML });
+      await page.goto(APP);
+      check(!(await page.isVisible('#masterycard')), 'signed out: no My Mastery card');
+      await signUp(page, 'oliver', 'H');
+      check(await page.isVisible('#masterycard'), 'oliver H. sees My Mastery on the home screen');
+      const endSession = () => page.locator('#s-practice button', { hasText: 'End session' }).click();
+      await startPractice(page, ['classifying-triangles']);
+      await answerMany(page, 6, () => false);   // all right
+      await endSession();
+      await startPractice(page, ['triangle-angle-sum']);
+      await answerMany(page, 5, () => true);    // all wrong
+      await endSession();
+      await page.evaluate(() => nav(''));
+      await page.click('#masterycard');
+      await page.waitForSelector('#masteryrows .mrow');
+      const readView = () => page.$$eval('#masteryrows .mrow', (rs) => rs.map((r) =>
+        [r.getAttribute('data-concept'), r.querySelector('.mchip').textContent, r.querySelector('.mstat').textContent]));
+      eq(await page.textContent('#masterytitle'), 'My Mastery: Unit 4', 'title names the current unit');
+      eq(await readView(), [
+        ['classifying-triangles', 'Mastered', '100% · 6 tries'],
+        ['triangle-angle-sum', 'Weak', '0% · 5 tries'],
+      ], 'one row per Unit 4 concept with the right band');
+      eq(await page.$eval('.m-mastered .mfill', (e) => e.style.width), '100%', 'bar fill matches the percent');
+
+      // An answer the server hasn't got yet still counts, and isn't
+      // double-counted once it lands.
+      st.failLogAttempts = true;
+      await startPractice(page, ['classifying-triangles']);
+      await answerMany(page, 1, () => true);    // one wrong
+      await page.evaluate(() => nav('mastery'));
+      await page.waitForFunction(() => /7 tries/.test(document.getElementById('masteryrows').textContent));
+      eq(await queueLen(page), 1, 'that answer is still only on this device');
+      eq((await readView())[0], ['classifying-triangles', 'Shaky', '78% · 7 tries'], 'queued answer counted (6 right then 1 wrong = 78%)');
+      st.failLogAttempts = false;
+      await page.click('#s-mastery button:has-text("Refresh")');
+      await page.waitForFunction(() => JSON.parse(localStorage.getItem('gs_aq') || '[]').length === 0);
+      await sleep(500);
+      eq((await readView())[0], ['classifying-triangles', 'Shaky', '78% · 7 tries'], 'after it uploads: same numbers, no double count');
+      eq(attemptRows(st).filter((r) => r[3] === 'classifying-triangles').length, 7, 'server has all 7');
+      await page.click('#s-mastery .backbtn');
+      await page.waitForSelector('#s-home.on');
       allErrors.push(...st.errors);
       await ctx.close();
     }

@@ -25,6 +25,7 @@ study/
                       TimeLog, Attempts sheets)
   backend.json        {"api": "<web app exec URL>"} — empty until deployed
   tests/test_topics.js  structural (300 samples/topic) + recap + manifest tests
+  tests/test_mastery.js the mastery math (bands, recency weighting, grouping)
   tests/test_backend.js the real Code.gs on an in-memory sheet mock: attempt
                       log + parity with the pre-attempt-log backend
   tests/test_build.js   build checks: build id, auto-update script, logTime
@@ -129,6 +130,15 @@ Query one student's rows with `myAttempts` (token required, own rows
 only, optional `concept=` / `topic=` / `since=`). In the app's console:
 `api('myAttempts',{token:ME.token,concept:'triangle-angle-sum'},console.log)`.
 Nothing computes mastery yet.
+
+## Mastery view (preview)
+
+`#/mastery` ("My Mastery" on the home screen) shows weak / shaky / mastered
+for each concept in the current unit, from `myAttempts` plus any answers
+still queued on the device. Accuracy is recency-weighted (each older answer
+counts 0.85x the next): weak under 70%, mastered over 85% with the last 3
+right, shaky in between. Only accounts in `MASTERY_PREVIEW` (client.js)
+see it. Details and how to check: `HANDOFF.md`.
 
 ## Updating the backend (keep the same URL)
 
