@@ -2,7 +2,7 @@
  * Deploy as web app: Execute as Me, Who has access: Anyone.
  * Run ?action=setup once to create the sheets.
  * The script works on a NEW spreadsheet (create one, paste this code,
- * run setup). Sheets: Accounts, JoinRequests, TimeLog.
+ * run setup). Sheets: Accounts, JoinRequests, TimeLog, Attempts.
  *
  * SETUP
  * 1. Create a new Google spreadsheet (empty is fine).
@@ -30,6 +30,16 @@
  *   resolveJoin token=, deviceId=, reqDeviceId=, decision=approve|deny -> {ok}
  *   logTime     token=, seconds=, correct= -> {ok}
  *   board       range=day|week|ever, metric=seconds|correct -> {ok, rows:[{name, value}], date}
+ *   logAttempts token=, a=id,topic,concept,kind,ok,ts;..., [re=1] -> {ok, n, dup}
+ *   myAttempts  token=, [concept=], [topic=], [since=ms]  -> {ok, name, rows:[{ts, topic, concept, kind, correct}]}
+ *
+ * PER-ATTEMPT LOG (added Dec 2, 2026): one row per answered question in
+ * the Attempts sheet (name, ts, time, topic, concept, kind, correct, id),
+ * created on first use. It sits beside TimeLog: logTime and the
+ * leaderboard read and write exactly what they did before. Only
+ * right/wrong is stored, never question text or typed answers.
+ * myAttempts returns the caller's own rows only (by token), so the data
+ * is queryable per student per concept. Nothing computes mastery yet.
  *
  * SECURITY NOTE: identity is first name + last initial BY DESIGN (keep it
  * simple, per spec). The owner-approval gate is the protection: a new
@@ -63,6 +73,8 @@ function doGet(e) {
     if (a === 'resolvejoin') return out(resolveJoin_(p), cb);
     if (a === 'logtime') return out(logTime_(p), cb);
     if (a === 'board') return out(board_(p), cb);
+    if (a === 'logattempts') return out(logAttempts_(p), cb);
+    if (a === 'myattempts') return out(myAttempts_(p), cb);
     return out({ ok: false, error: 'unknown action' }, cb);
   } catch (err) {
     return out({ ok: false, error: String(err) }, cb);
@@ -87,6 +99,7 @@ function setup_() {
   if (j.getLastRow() === 0) j.appendRow(['name', 'deviceId', 'status', 'created']);
   var t = sh('TimeLog');
   if (t.getLastRow() === 0) t.appendRow(['name', 'date', 'seconds', 'correct']);
+  attemptsSheet_();
   return true;
 }
 
@@ -262,6 +275,128 @@ function logTime_(p) {
   }
   t.appendRow([acct.name, date, seconds, correct]);
   return { ok: true };
+}
+
+// ---- per-attempt log (Attempts sheet) ----
+// One row per answered question. Columns:
+//   name     account display name (the same key TimeLog uses)
+//   ts       epoch milliseconds, a plain number, so queries never depend on
+//            how Sheets decides to read a date
+//   time     the same moment as a real date-time, for reading the sheet
+//   topic    topic id, e.g. triangle-angle-sum
+//   concept  a finer concept id when the question carries one, else the topic id
+//   kind     mc | exact | flash | prove
+//   correct  1 or 0
+//   id       client attempt id; a retried batch is matched on it and skipped
+var ATTEMPTS = 'Attempts';
+var ATTEMPT_COLS = ['name', 'ts', 'time', 'topic', 'concept', 'kind', 'correct', 'id'];
+var ATTEMPT_KINDS = { mc: 1, exact: 1, flash: 1, prove: 1 };
+var ATTEMPT_MAX_BATCH = 50;
+var ATTEMPT_DEDUPE_TAIL = 1000; // recent rows checked for an id that was already stored
+var DAY_MS = 86400000;
+
+function attemptsSheet_() {
+  var s = sh(ATTEMPTS);
+  if (s.getLastRow() === 0) {
+    s.appendRow(ATTEMPT_COLS);
+    s.setFrozenRows(1);
+    s.getRange('B:B').setNumberFormat('0');
+    s.getRange('C:C').setNumberFormat('yyyy-mm-dd hh:mm:ss');
+  }
+  return s;
+}
+
+function slug_(v) {
+  v = String(v || '');
+  return /^[a-z0-9][a-z0-9-]{0,47}$/.test(v) ? v : '';
+}
+
+// a = "id,topic,concept,kind,ok,ts;..." -> clean records. Malformed records
+// are dropped, not guessed at. An empty concept means "same as the topic".
+function parseAttempts_(a, now) {
+  var recs = [];
+  var parts = String(a || '').split(';');
+  for (var i = 0; i < parts.length && recs.length < ATTEMPT_MAX_BATCH; i++) {
+    var f = parts[i].split(',');
+    if (f.length !== 6) continue;
+    var id = f[0], topic = slug_(f[1]), kind = f[3];
+    if (!/^[A-Za-z0-9]{6,32}$/.test(id) || !topic) continue;
+    if (!ATTEMPT_KINDS.hasOwnProperty(kind)) continue;
+    if (f[4] !== '0' && f[4] !== '1') continue;
+    var ts = parseInt(f[5], 10);
+    // A device clock that is far off gets the server's time instead.
+    if (!(ts > now - 60 * DAY_MS && ts < now + DAY_MS)) ts = now;
+    recs.push({ id: id, topic: topic, concept: slug_(f[2]) || topic, kind: kind,
+                ok: f[4] === '1' ? 1 : 0, ts: ts });
+  }
+  return recs;
+}
+
+function logAttempts_(p) {
+  var acct = findAccountByToken(String(p.token || ''));
+  if (!acct) return { ok: false, error: 'unknown token' };
+  var now = Date.now();
+  var recs = parseAttempts_(p.a, now);
+  if (!recs.length) return { ok: true, n: 0, dup: 0 };
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var s = attemptsSheet_();
+    var last = s.getLastRow();
+    var seen = {};
+    if (last > 1) {
+      // Normal sends only need the recent rows. re=1 means the client is
+      // confirming attempts it already sent by beacon, possibly days ago,
+      // so check every stored id.
+      var from = String(p.re) === '1' ? 2 : Math.max(2, last - ATTEMPT_DEDUPE_TAIL + 1);
+      var ids = s.getRange(from, 8, last - from + 1, 1).getValues();
+      for (var i = 0; i < ids.length; i++) seen[String(ids[i][0])] = 1;
+    }
+    var rows = [];
+    for (var j = 0; j < recs.length; j++) {
+      var r = recs[j];
+      if (seen[r.id]) continue;
+      seen[r.id] = 1;
+      rows.push([acct.name, r.ts, new Date(r.ts), r.topic, r.concept, r.kind, r.ok, r.id]);
+    }
+    if (rows.length) s.getRange(last + 1, 1, rows.length, ATTEMPT_COLS.length).setValues(rows);
+    return { ok: true, n: rows.length, dup: recs.length - rows.length };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// The caller's own attempts, oldest first, optionally narrowed to one
+// concept or topic and to attempts at or after `since` (epoch ms). Rows
+// with a repeated id count once. Raw rows only: no mastery math here.
+function myAttempts_(p) {
+  var acct = findAccountByToken(String(p.token || ''));
+  if (!acct) return { ok: false, error: 'unknown token' };
+  var concept = slug_(p.concept), topic = slug_(p.topic);
+  var since = parseInt(p.since || '0', 10) || 0;
+  var s = attemptsSheet_();
+  var last = s.getLastRow();
+  var rows = [];
+  if (last > 1) {
+    var vals = s.getRange(2, 1, last - 1, ATTEMPT_COLS.length).getValues();
+    var seen = {};
+    for (var i = 0; i < vals.length; i++) {
+      var v = vals[i];
+      if (String(v[0]) !== acct.name) continue;
+      var ts = Number(v[1]);
+      if (ts < since) continue;
+      if (topic && String(v[3]) !== topic) continue;
+      if (concept && String(v[4]) !== concept) continue;
+      var id = String(v[7]);
+      if (seen[id]) continue;
+      seen[id] = 1;
+      rows.push({ ts: ts, topic: String(v[3]), concept: String(v[4]), kind: String(v[5]),
+                  correct: Number(v[6]) ? 1 : 0 });
+    }
+  }
+  rows.sort(function (x, y) { return x.ts - y.ts; });
+  if (rows.length > 2000) rows = rows.slice(rows.length - 2000);
+  return { ok: true, name: acct.name, rows: rows };
 }
 
 // ---- app page mirror: serve the study app from this same web app ----

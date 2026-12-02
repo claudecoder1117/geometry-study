@@ -22,9 +22,17 @@ study/
                       ORIGINAL procedurally generated problems, never copies
                       of homework
   backend/Code.gs     Google Apps Script web app (Accounts, JoinRequests,
-                      TimeLog sheets)
+                      TimeLog, Attempts sheets)
   backend.json        {"api": "<web app exec URL>"} — empty until deployed
   tests/test_topics.js  structural (300 samples/topic) + recap + manifest tests
+  tests/test_backend.js the real Code.gs on an in-memory sheet mock: attempt
+                      log + parity with the pre-attempt-log backend
+  tests/test_build.js   build checks: build id, auto-update script, logTime
+                      and leaderboard code unchanged, no history.back()
+  tests/test_attempts_browser.js  end-to-end in headless Chromium (needs
+                      Playwright; prints SKIP without it)
+  tests/gas_mock.js     the Apps Script stand-in the tests use
+  tests/run_all.sh      runs all of the above
 ```
 
 ## Build
@@ -32,8 +40,12 @@ study/
 ```
 cd ~/workspace/games/study
 python3 build.py          # writes index.html
-node tests/test_topics.js # run before/after changes
+sh tests/run_all.sh       # run before/after changes
 ```
+
+The browser test needs Playwright with Chromium; point `NODE_PATH` at a
+`node_modules` that has it (`NODE_PATH=/path/to/node_modules sh tests/run_all.sh`).
+Without it that one test prints SKIP and the rest still run.
 
 `build.py` bakes `backend.json`'s `api` URL into the client. With an empty
 URL the app still practices fine; sign-in and the leaderboard show that
@@ -86,6 +98,49 @@ and on session end / page hide, the delta is sent via `logTime`
 (`sendBeacon` on page hide so nothing is lost). The backend clamps
 values and accumulates per (account, date). The board sums per account
 for `day` / `week` (Monday-start, America/New_York) / `ever`.
+
+## Per-attempt log (Attempts sheet)
+
+Every graded question, in practice and in the recap's "Try one", is
+recorded as one row in the `Attempts` sheet, next to (not instead of)
+`logTime`:
+
+| name | ts | time | topic | concept | kind | correct | id |
+|------|----|------|-------|---------|------|---------|----|
+| Nicholas R. | 1796242520311 | 2026-12-02 15:15:20 | triangle-angle-sum | triangle-angle-sum | mc | 1 | a… |
+
+- `ts` is epoch milliseconds, a plain number; `time` is the same moment
+  as a readable date-time.
+- `concept` is the topic id unless a generated question carries its own
+  `concept` slug (none do yet).
+- `kind` is `mc`, `exact`, `flash` (self-graded) or `prove` (correct =
+  every reason picked right the first time).
+- Only signed-in students are logged, like time. No question text or
+  typed answers are stored, only right/wrong.
+
+The client queues attempts in localStorage (`gs_aq`) and sends them in
+batches of up to 20 (`logAttempts`) every ~20 seconds, at the end of a
+session, and by `sendBeacon` when the page is hidden. Each attempt has a
+random id; the backend skips ids it already stored, so a retry never
+double-counts. If the backend doesn't have `logAttempts` yet, attempts
+stay queued (up to 500) and go up once it does.
+
+Query one student's rows with `myAttempts` (token required, own rows
+only, optional `concept=` / `topic=` / `since=`). In the app's console:
+`api('myAttempts',{token:ME.token,concept:'triangle-angle-sum'},console.log)`.
+Nothing computes mastery yet.
+
+## Updating the backend (keep the same URL)
+
+The exec URL is baked into every copy of the app and serves the school
+mirror, so it must never change. After editing `backend/Code.gs`:
+
+1. Paste it over the code in the Apps Script editor and save.
+2. Deploy > **Manage deployments** > the existing web app > pencil icon >
+   Version: **New version** > Deploy. (Not "New deployment": that makes
+   a new URL.)
+
+The `Attempts` sheet creates itself on the first logged attempt.
 
 ## Adding topics (for the daily sync job)
 

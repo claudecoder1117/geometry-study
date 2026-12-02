@@ -1,0 +1,4 @@
+# Built output lives on main (GitHub Pages), never on the source branch.
+index.html
+# Mirror push key (PUSH_KEY script property). Never commit.
+.push_key

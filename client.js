@@ -224,7 +224,7 @@ function getDeviceId(){
 function saveMe(){try{localStorage.setItem('gs_me',JSON.stringify(ME));}catch(e){}}
 function renderIdLine(){
   var el=$('idline');if(!el)return;
-  if(ME&&ME.token){el.innerHTML='You\'re on the leaderboard as <b>'+esc(ME.name)+'</b> — your practice time and correct answers count.';}
+  if(ME&&ME.token){el.innerHTML='You\'re on the leaderboard as <b>'+esc(ME.name)+'</b> — your practice time and correct answers count. Which topics you get right or wrong is saved too (just right/wrong, never what you typed).';}
   else{el.innerHTML='';var w=$('signinwrap');if(w)w.remove();
     var b=document.createElement('button');b.id='signinwrap';b.className='btn sec';b.textContent='Get on the leaderboard — no email needed';b.onclick=function(){nav('signup');};
     el.parentNode.insertBefore(b,el.nextSibling);}
@@ -517,6 +517,7 @@ function recapTryOne(){
 }
 function tryFinish(ok){
   var p=TRY.p;TRY.answered=true;
+  logAttempt(RC.id,TRY.kind,ok,p.concept);
   var f=$('tfeed');
   if(ok){f.textContent='Correct.';f.style.color='#15803d';}
   else{f.textContent='Not quite — the answer is '+p.choices[p.answer]+'.';f.style.color='#b91c1c';}
@@ -595,12 +596,14 @@ function nextQ(){
       renderMC(p);
     }
   }
+  PR.current.topic=tid;
   updatePrStats();
   var sc=$('s-practice');if(sc)sc.scrollTo({top:0,behavior:'smooth'});
 }
 function completeQuestion(ok,answerText,noMsg){
   var cur=PR.current;if(!cur)return;PR.current=null;
   PR.answered++;if(ok)PR.correct++;
+  logAttempt(cur.topic,cur.kind,ok,(cur.p||cur.pv||{}).concept);
   var f=$('feed');
   if(answerText){f.textContent=ok?'Correct.':'Not quite — the answer is '+answerText+'.';}
   else{f.textContent=ok?'Correct.':(noMsg||'Not quite.');}
@@ -738,6 +741,7 @@ function updatePrStats(){
 function endPractice(){
   workStopTimer();
   flushTime(false);
+  flushAttempts(false);
   var pct=PR&&PR.answered?Math.round(100*PR.correct/PR.answered):0;
   $('donestats').innerHTML=
     '<div class="stat"><span>Questions answered</span><b>'+(PR?PR.answered:0)+'</b></div>'+
@@ -770,6 +774,87 @@ function flushTime(beacon){
     navigator.sendBeacon(BACKEND+'?'+q);
   }else{api('logTime',params,function(){});}
 }
+
+// ---- per-attempt log: one record per answered question ----
+// Every graded question (practice, and the recap's "Try one") is recorded
+// as topic, concept, question type, right/wrong and time, so a later step
+// can work out which concepts each student is weak on. Like time, only
+// signed-in students are logged. No question text or typed answers are
+// kept, only right/wrong. This runs alongside logTime and never touches it.
+// Attempts queue in localStorage, so a closed tab or a dead network loses
+// nothing, and go up in small batches every ~20 seconds, at the end of a
+// session, and when the page is hidden. An attempt leaves the queue only
+// when the backend confirms it. Each attempt has a random id and the
+// backend skips ids it already stored, so a retried batch never
+// double-counts.
+var AQ_KEY='gs_aq',AQ_MAX=500,AQ_BATCH=20,AQ_KINDS={mc:1,exact:1,flash:1,prove:1};
+var AQ=[],AQ_BUSY=false,AQ_PAGE_START=Date.now(),AQ_BEACON_WAIT=60000;
+try{AQ=JSON.parse(localStorage.getItem(AQ_KEY)||'[]');if(!Array.isArray(AQ))AQ=[];}catch(e){AQ=[];}
+function saveAQ(){if(AQ.length>AQ_MAX)AQ=AQ.slice(-AQ_MAX);try{localStorage.setItem(AQ_KEY,JSON.stringify(AQ));}catch(e){}}
+function slugOk(s){return typeof s==='string'&&/^[a-z0-9][a-z0-9-]{0,47}$/.test(s);}
+function logAttempt(topic,kind,ok,concept){
+  if(!ME||!ME.token||!BACKEND)return;
+  if(!slugOk(topic)||!AQ_KINDS[kind])return;
+  AQ.push({id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),tok:ME.token,
+    t:topic,c:slugOk(concept)?concept:'',k:kind,ok:ok?1:0,ts:Date.now()});
+  saveAQ();
+}
+// One request's worth: up to AQ_BATCH queued attempts for one account,
+// chosen by ok(x). Wire format (keeps the JSONP URL short):
+// a=id,topic,concept,kind,ok,ts;...  An empty concept means "same as the
+// topic". re=1 marks a batch holding attempts already sent by beacon, so
+// the backend checks every stored id for them, not just recent ones.
+function aqTake(ok){
+  var tok=null,items=[],re=false;
+  for(var i=0;i<AQ.length&&items.length<AQ_BATCH;i++){
+    var x=AQ[i];if(!ok(x))continue;
+    if(tok===null)tok=x.tok;
+    if(x.tok!==tok)continue;
+    items.push(x);if(x.b)re=true;
+  }
+  if(!items.length)return null;
+  return {tok:tok,items:items,re:re,a:items.map(function(x){return [x.id,x.t,x.c,x.k,x.ok,x.ts].join(',');}).join(';')};
+}
+function aqDrop(items){
+  var gone={};items.forEach(function(x){gone[x.id]=1;});
+  AQ=AQ.filter(function(x){return !gone[x.id];});saveAQ();
+}
+function flushAttempts(beacon){
+  if(!BACKEND||!AQ.length)return;
+  var now=Date.now();
+  if(beacon){
+    // The page is being hidden or closed: hand up to three batches to the
+    // browser. A beacon can't report back, so its attempts stay queued,
+    // stamped b, and the next normal send confirms them (a minute later on
+    // this page, or right away on the next visit).
+    if(!navigator.sendBeacon)return;
+    for(var n=0;n<3;n++){
+      var bb=aqTake(function(x){return !x.b;}),sent=false;
+      if(!bb)break;
+      try{sent=navigator.sendBeacon(BACKEND+'?action=logAttempts&token='+encodeURIComponent(bb.tok)+'&a='+encodeURIComponent(bb.a));}catch(e){}
+      if(!sent)break;
+      bb.items.forEach(function(x){x.b=now;});
+    }
+    saveAQ();
+    return;
+  }
+  if(AQ_BUSY)return;
+  var b=aqTake(function(x){return !x.b||x.b<AQ_PAGE_START||now-x.b>AQ_BEACON_WAIT;});
+  if(!b)return;
+  AQ_BUSY=true;
+  var params={token:b.tok,a:b.a};if(b.re)params.re=1;
+  api('logAttempts',params,function(d){
+    AQ_BUSY=false;
+    if(d&&d.ok){aqDrop(b.items);if(AQ.length)flushAttempts(false);}
+    // An account the backend doesn't know can never store these; drop
+    // them. Anything else (offline, timeout, a backend that doesn't have
+    // logAttempts yet) keeps them queued for the next try.
+    else if(d&&d.error==='unknown token'){aqDrop(b.items);}
+  });
+}
+setInterval(function(){flushAttempts(false);},20000);
+window.addEventListener('pagehide',function(){flushAttempts(true);});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')flushAttempts(true);});
 
 // ---- leaderboard: time spent and correct answers, day / week / all time ----
 var BOARD={range:'day',metric:'seconds'};
@@ -810,4 +895,5 @@ function loadBoard(){
   renderIdLine();
   if(ME&&ME.token)checkJoins();
   route();
+  setTimeout(function(){flushAttempts(false);},3000); // anything left from last visit
 })();
