@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Geometry Study — Housen</title>
+<script>window.__BUILD_ID__=/*__BUILD_ID__*/'dev';</script>
+<style>
+:root{--bg:#f2f5fb;--panel:#ffffff;--ink:#182238;--mut:#64708a;--acc:#2456d6;--acc-d:#1b41a8;--ok:#15803d;--okbg:#e9f7ef;--bad:#b91c1c;--badbg:#fdeaea;--line:#e2e8f4;--gold:#8a6d00;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{margin:0;background:linear-gradient(180deg,#dde7fb 0,#eef2fb 300px,var(--bg) 560px) no-repeat var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;min-height:100vh;display:flex;justify-content:center;}
+#app{width:100%;max-width:640px;padding:18px 16px 48px;}
+.screen{display:none;}
+.screen.on{display:block;animation:fadein .2s ease;}
+@keyframes fadein{from{opacity:0;transform:translateY(6px);}to{opacity:1;}}
+h1{font-size:30px;margin:0;font-weight:800;letter-spacing:-.5px;}
+h2{font-size:24px;margin:20px 0 4px;font-weight:800;letter-spacing:-.3px;}
+.sub{color:var(--mut);margin:0 0 16px;font-size:14.5px;line-height:1.5;}
+.hero{position:relative;overflow:hidden;background:linear-gradient(130deg,#15255a 0%,#2456d6 58%,#3d7bfd 100%);color:#fff;border-radius:20px;padding:26px 22px 22px;box-shadow:0 18px 32px -18px rgba(21,37,90,.55);}
+.hero::before{content:'';position:absolute;width:190px;height:190px;border:26px solid rgba(255,255,255,.10);border-radius:50%;right:-70px;top:-80px;}
+.hero::after{content:'';position:absolute;width:0;height:0;border-left:44px solid transparent;border-right:44px solid transparent;border-bottom:74px solid rgba(255,255,255,.08);right:64px;bottom:-16px;transform:rotate(14deg);}
+.hero h1{position:relative;z-index:1;}
+.herosub{position:relative;z-index:1;color:#c9d9ff;margin:6px 0 0;font-size:15px;}
+.unitchip{position:relative;z-index:1;display:inline-block;margin-top:14px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px;}
+.menu{display:flex;flex-direction:column;gap:10px;margin-top:14px;}
+.menucard{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px 16px;cursor:pointer;touch-action:manipulation;font-family:inherit;box-shadow:0 1px 2px rgba(20,30,60,.05),0 10px 22px -14px rgba(20,30,60,.25);transition:transform .12s ease,box-shadow .12s ease;}
+.menucard:active{transform:scale(.99);}
+@media(hover:hover){.menucard:hover{transform:translateY(-1px);box-shadow:0 2px 3px rgba(20,30,60,.06),0 16px 28px -14px rgba(20,30,60,.3);}}
+.mic{flex:none;width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;}
+.mic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.ic-a{background:#e2ebff;color:#2456d6;}
+.ic-b{background:#e5f6ec;color:#15803d;}
+.ic-c{background:#fdf2dd;color:#b45309;}
+.ic-d{background:#f2e9fd;color:#7e22ce;}
+.ic-e{background:#e0f4f7;color:#0e7490;}
+.ic-f{background:#fdf3d3;color:#8a6d00;}
+.mtxt{flex:1;min-width:0;}
+.mt{display:block;font-size:17px;font-weight:700;color:var(--ink);}
+.md{display:block;font-size:13.5px;color:var(--mut);margin-top:2px;line-height:1.4;}
+.chev{flex:none;color:#aebad2;font-size:24px;font-weight:700;line-height:1;}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:10px 0;box-shadow:0 1px 2px rgba(20,30,60,.05),0 10px 22px -14px rgba(20,30,60,.22);}
+.btn{display:block;width:100%;padding:13px;margin:8px 0;font-size:17px;font-weight:600;color:#fff;background:linear-gradient(135deg,#2f6bff,#1d4ed8);border:none;border-radius:12px;cursor:pointer;touch-action:manipulation;font-family:inherit;box-shadow:0 8px 16px -10px rgba(29,78,216,.8);}
+.btn:active{transform:scale(.985);}
+.btn.sec{background:#fff;color:var(--acc);border:1.5px solid #c7d6f8;box-shadow:none;}
+.btn.warn{background:#fff;color:var(--bad);border:1.5px solid #e8b4b4;box-shadow:none;}
+.btn.small{font-size:15px;padding:8px 12px;margin:4px 0;width:auto;display:inline-block;}
+.btn.big{font-size:20px;padding:16px;}
+.btn:disabled{opacity:.55;cursor:default;}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}
+.answers .btn{font-size:16px;padding:13px 6px;margin:0;min-height:60px;background:#fff;color:var(--ink);border:1.5px solid var(--line);box-shadow:none;border-radius:12px;}
+.answers .btn.right{background:var(--okbg);border:2px solid var(--ok);color:var(--ok);}
+.answers .btn.wrongpick{background:var(--badbg);border:2px solid var(--bad);color:var(--bad);}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:1px;padding:4px 10px;border-radius:999px;background:#e8eefc;color:var(--acc);margin-bottom:8px;}
+#qtext{font-size:20px;line-height:1.55;margin:2px 0 4px;}
+#feed{min-height:26px;text-align:center;font-weight:600;font-size:16px;margin:8px 0 2px;}
+#feed.ok{color:var(--ok);}
+#feed.no{color:var(--bad);}
+.topbar{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mut);margin:2px 0 8px;}
+.topbar b{color:var(--ink);}
+#prtime{background:#e9eefc;border-radius:999px;padding:3px 11px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;}
+.stat{display:flex;justify-content:space-between;padding:8px 2px;border-bottom:1px dashed var(--line);font-size:16px;}
+.stat:last-child{border-bottom:none;}
+.listrow{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin:8px 0;cursor:pointer;touch-action:manipulation;text-align:left;width:100%;font-family:inherit;font-size:16px;color:var(--ink);box-shadow:0 1px 2px rgba(20,30,60,.04),0 8px 18px -12px rgba(20,30,60,.2);}
+.listrow:active{background:#f0f4fc;}
+.listrow .grow{flex:1;min-width:0;}
+.listrow .t{font-weight:700;}
+.listrow .d{font-size:13px;color:var(--mut);}
+input[type=text],input[type=password]{font-size:18px;padding:12px;width:100%;text-align:center;background:#fbfcfe;color:var(--ink);border:2px solid var(--line);border-radius:12px;font-family:inherit;margin:4px 0;}
+input:focus{outline:none;border-color:var(--acc);background:#fff;}
+.chk{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 15px;margin:7px 0;cursor:pointer;font-size:16px;box-shadow:0 1px 2px rgba(20,30,60,.04);}
+.chk input{width:20px;height:20px;accent-color:var(--acc);}
+.stepbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin:12px 0;box-shadow:0 1px 2px rgba(20,30,60,.05),0 10px 22px -14px rgba(20,30,60,.22);}
+.stepbox .stepnum{font-size:12px;font-weight:700;letter-spacing:1px;color:var(--mut);text-transform:uppercase;margin-bottom:6px;}
+.stepbox h3{margin:0 0 8px;font-size:19px;}
+.stepbox p{font-size:16px;line-height:1.6;margin:0 0 8px;}
+.ex{background:#f2f6ff;border-left:3px solid var(--acc);border-radius:0 8px 8px 0;padding:10px 14px;margin:12px 0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;line-height:1.7;}
+.ex .eline{opacity:0;transform:translateY(4px);transition:opacity .25s,transform .25s;}
+.ex .eline.show{opacity:1;transform:none;}
+#joinbanner{background:#fff8e1;border:1px solid #e8d48b;border-radius:14px;padding:12px 14px;margin:12px 0 0;font-size:15px;}
+#joinbanner .t{font-weight:700;margin-bottom:6px;}
+.err{color:var(--bad);font-size:14px;min-height:20px;text-align:center;}
+.brow{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 13px;margin:6px 0;}
+.bmedal{font-size:16px;min-width:30px;text-align:center;color:var(--gold);font-weight:800;}
+.bname{flex:1;font-size:16px;}
+.bval{font-weight:700;color:var(--acc);}
+.tglrow{display:flex;gap:8px;margin:8px 0;}
+.tglrow .btn{background:#e7ecf7;color:var(--mut);box-shadow:none;opacity:.65;}
+.tglrow .btn.on{opacity:1;background:linear-gradient(135deg,#2f6bff,#1d4ed8);color:#fff;}
+.note{font-size:13px;color:var(--mut);text-align:center;margin-top:10px;line-height:1.5;}
+.backbtn{background:none;border:none;color:var(--acc);font-size:16px;font-weight:600;cursor:pointer;padding:8px 0;font-family:inherit;}
+/* ---- fit-to-viewport: the page itself never scrolls ---- */
+html,body{height:100%;overflow:hidden;}
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px));}
+.screen.on{display:flex;flex-direction:column;flex:1;min-height:0;}
+h2{margin:8px 0 4px;}
+.sub{margin-bottom:10px;}
+.hero{padding:18px 20px 16px;border-radius:18px;}
+.hero h1{font-size:26px;}
+.herosub{font-size:14px;margin-top:4px;}
+.unitchip{margin-top:10px;padding:4px 11px;font-size:12.5px;}
+.menu{margin-top:12px;gap:9px;}
+.menucard{padding:11px 14px;border-radius:15px;}
+.mic{width:42px;height:42px;border-radius:12px;}
+.mic svg{width:22px;height:22px;}
+.mt{font-size:16.5px;}
+.md{font-size:13px;margin-top:1px;}
+#s-home{overflow:hidden;}
+#topicchecks,#conceptlist,#assignlist,#archivelist{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:1fr;gap:8px;align-content:start;padding:2px;}
+#topicchecks .chk,#conceptlist .listrow,#assignlist .listrow,#archivelist .listrow{margin:0;}
+#boardrows{flex:1;min-height:0;overflow-y:auto;}
+.stepbox{flex:1;min-height:0;overflow-y:auto;}
+#s-recap #tryone{flex:1;min-height:0;overflow-y:auto;}
+#s-practice .topbar:last-child{margin-top:auto;}
+.answers .btn{min-height:54px;}
+@media(min-width:560px){
+  #topicchecks,#conceptlist,#assignlist,#archivelist{grid-template-columns:1fr 1fr;}
+}
+@media(min-width:900px){
+  #app{max-width:880px;}
+  .menu{display:grid;grid-template-columns:1fr 1fr;}
+}
+#s-home .menu{flex:1;min-height:0;}
+#s-home .menucard{flex:1 1 0;min-height:42px;align-items:center;}
+@media(max-height:700px){
+  #conceptlist .d,#assignlist .d,#archivelist .d{display:none;}
+  #conceptlist .listrow,#assignlist .listrow,#archivelist .listrow{padding:10px 13px;}
+  .menu{gap:7px;}
+  .menucard{padding:10px 13px;}
+  .hero{padding:14px 18px 12px;}
+  .hero h1{font-size:24px;}
+  .unitchip{margin-top:8px;}
+  .md{line-height:1.3;}
+}
+@media(max-height:600px){
+  .hero{padding:12px 16px;}
+  .herosub{display:none;}
+  .unitchip{margin-top:8px;}
+  .menucard{padding:9px 12px;}
+  .mic{width:36px;height:36px;border-radius:10px;}
+  .mic svg{width:19px;height:19px;}
+  .mt{font-size:15.5px;}
+  #qtext{font-size:17px;}
+  .answers .btn{min-height:46px;padding:9px 6px;}
+  .card{padding:12px;}
+}
+@media(max-height:480px){
+  .md{display:none;}
+  #s-home .menu{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);}
+}
+/* ---- round 2: fit tuning from measured device sizes ---- */
+.screen.on{overflow-y:auto;}
+#s-home{overflow:hidden;}
+@media(max-height:760px){
+  #conceptlist .d,#assignlist .d,#archivelist .d{display:none;}
+}
+@media(max-width:559px){
+  #assignlist .d{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .sub{font-size:13.5px;}
+}
+@media(min-width:300px) and (max-height:760px){
+  #topicchecks,#conceptlist{grid-template-columns:1fr 1fr;}
+}
+@media(min-width:800px) and (max-height:480px){
+  #topicchecks,#conceptlist,#assignlist,#archivelist{grid-template-columns:1fr 1fr 1fr;}
+}
+@media(max-height:480px){
+  #conceptlist .listrow,#assignlist .listrow,#archivelist .listrow{padding:8px 12px;}
+  .chk{padding:8px 12px;font-size:15px;}
+  h2{margin-top:2px;}
+  .sub{margin-bottom:6px;}
+}
+@media(max-height:600px){
+  #s-signin input[type=text]{padding:8px;}
+  #s-signin .btn.big{padding:12px;font-size:18px;}
+  #s-signin .sub{margin-bottom:6px;}
+}
+/* ---- round 3: measured squeezes for the last holdouts ---- */
+@media(min-width:300px) and (max-height:760px){
+  #topicchecks .chk{font-size:14px;line-height:1.25;padding:9px 11px;gap:10px;}
+  #topicchecks .chk input{width:18px;height:18px;}
+}
+@media(max-height:480px){
+  #topicchecks{gap:6px;}
+  #topicchecks .chk{padding:7px 10px;line-height:1.2;}
+  #s-custom .btn.big{padding:11px;font-size:18px;}
+  #s-custom .err{min-height:0;}
+  #s-custom .sub{font-size:13px;line-height:1.35;}
+  .backbtn{padding:4px 0;}
+}
+@media(max-height:600px){
+  #s-signin .sub{font-size:13px;line-height:1.4;}
+  #s-signin .card{margin:4px 0;}
+  #s-signin input[type=text]{padding:7px;font-size:16px;}
+  #s-signin .err{min-height:12px;}
+}
+/* ================= v2: motion, notebook work, question formats ================= */
+.screen.on{animation:screenin .3s cubic-bezier(.2,.7,.3,1);scroll-behavior:smooth;}
+@keyframes screenin{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+@keyframes rise{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+.menu .menucard{animation:rise .45s cubic-bezier(.2,.7,.3,1) both;}
+.menu .menucard:nth-child(2){animation-delay:.05s;}
+.menu .menucard:nth-child(3){animation-delay:.1s;}
+.menu .menucard:nth-child(4){animation-delay:.15s;}
+.menu .menucard:nth-child(5){animation-delay:.2s;}
+.menu .menucard:nth-child(6){animation-delay:.25s;}
+#conceptlist .listrow,#assignlist .listrow,#archivelist .listrow,#topicchecks .chk{animation:rise .4s cubic-bezier(.2,.7,.3,1) both;}
+#conceptlist .listrow:nth-child(2),#assignlist .listrow:nth-child(2),#archivelist .listrow:nth-child(2),#topicchecks .chk:nth-child(2){animation-delay:.04s;}
+#conceptlist .listrow:nth-child(3),#assignlist .listrow:nth-child(3),#archivelist .listrow:nth-child(3),#topicchecks .chk:nth-child(3){animation-delay:.08s;}
+#conceptlist .listrow:nth-child(4),#assignlist .listrow:nth-child(4),#archivelist .listrow:nth-child(4),#topicchecks .chk:nth-child(4){animation-delay:.12s;}
+#conceptlist .listrow:nth-child(5),#assignlist .listrow:nth-child(5),#archivelist .listrow:nth-child(5),#topicchecks .chk:nth-child(5){animation-delay:.16s;}
+#conceptlist .listrow:nth-child(n+6),#assignlist .listrow:nth-child(n+6),#archivelist .listrow:nth-child(n+6),#topicchecks .chk:nth-child(n+6){animation-delay:.2s;}
+.card{animation:rise .35s cubic-bezier(.2,.7,.3,1) both;}
+.btn{transition:transform .12s ease,background .2s ease,border-color .2s ease,color .2s ease,box-shadow .2s ease,opacity .2s ease;}
+.answers .btn.right{animation:pop .35s ease;}
+.answers .btn.wrongpick{animation:shake .4s ease;}
+@keyframes pop{0%{transform:scale(1);}40%{transform:scale(1.045);}100%{transform:scale(1);}}
+@keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-5px);}40%{transform:translateX(5px);}60%{transform:translateX(-4px);}80%{transform:translateX(3px);}}
+/* notebook paper: worked lines go down the page like a person's work */
+.notebook{flex:1;min-height:0;overflow-y:auto;scroll-behavior:smooth;background-color:#fffdf6;border:1px solid #e7dfc8;border-radius:14px;padding:12px 16px 22px 36px;box-shadow:0 1px 2px rgba(20,30,60,.05),0 10px 22px -14px rgba(20,30,60,.22);background-image:linear-gradient(90deg,transparent 0 26px,rgba(214,90,90,.35) 26px,rgba(214,90,90,.35) 27.5px,transparent 27.5px),repeating-linear-gradient(180deg,transparent 0 31px,rgba(90,120,200,.15) 31px,rgba(90,120,200,.15) 32px);}
+.workpaper{background-color:#fffdf6;border:1px solid #e7dfc8;border-radius:14px;padding:10px 14px 14px 34px;margin:10px 0;box-shadow:0 1px 2px rgba(20,30,60,.05),0 8px 18px -12px rgba(20,30,60,.2);background-image:linear-gradient(90deg,transparent 0 24px,rgba(214,90,90,.35) 24px,rgba(214,90,90,.35) 25.5px,transparent 25.5px),repeating-linear-gradient(180deg,transparent 0 31px,rgba(90,120,200,.15) 31px,rgba(90,120,200,.15) 32px);animation:rise .3s ease both;}
+.wp-title{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--mut);line-height:32px;}
+.wstep{margin-top:10px;animation:rise .35s ease both;}
+.wstep .wnum{font-size:11px;font-weight:700;letter-spacing:1px;color:var(--mut);text-transform:uppercase;line-height:20px;}
+.wstep h3{margin:0 0 4px;font-size:18px;line-height:26px;}
+.wbody{font-size:15.5px;line-height:1.55;color:#33405c;margin:2px 0 6px;}
+.hand{font-family:'Segoe Print','Bradley Hand','Chalkboard SE','Comic Sans MS',cursive;color:#1d3fae;}
+.wline{display:flex;justify-content:space-between;align-items:baseline;gap:10px;line-height:32px;font-size:16.5px;opacity:0;transform:translateX(-8px);}
+.wline.show{opacity:1;transform:none;transition:opacity .3s ease,transform .3s ease;}
+.wline .wl{flex:1;min-width:0;}
+.wop{flex:none;font-size:12px;font-weight:700;color:#b45309;background:#fdf2dd;border:1px solid #f0dfba;border-radius:999px;padding:2px 9px;line-height:1.5;white-space:nowrap;}
+.why2{flex:none;font-size:12px;font-weight:700;color:#7e22ce;background:#f2e9fd;border:1px solid #e3d4fb;border-radius:999px;padding:2px 9px;line-height:1.5;white-space:nowrap;}
+.wnote{font-size:13.5px;color:var(--mut);font-style:italic;line-height:1.45;padding:2px 0 6px;}
+/* flashcards */
+.flashwrap{perspective:900px;margin-top:12px;}
+.flash{position:relative;height:180px;cursor:pointer;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,.7,.3,1);}
+.flash.flipped{transform:rotateY(180deg);}
+.flash .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;border-radius:16px;border:1.5px solid var(--line);background:#fff;box-shadow:0 1px 2px rgba(20,30,60,.05),0 10px 22px -14px rgba(20,30,60,.22);}
+.flash .back{transform:rotateY(180deg);background:#f2f6ff;border-color:#c7d6f8;}
+.flash .flabel{font-size:11px;letter-spacing:1px;font-weight:700;color:var(--mut);text-transform:uppercase;margin-bottom:8px;}
+.flash .ftext{font-size:19px;line-height:1.45;font-weight:600;}
+.flash .ftext.big{font-size:24px;font-weight:700;}
+.gradebtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;animation:rise .3s ease both;}
+.gradebtns .btn{margin:0;}
+/* exact answer */
+.exactrow{display:flex;gap:10px;margin-top:12px;}
+.exactrow input{flex:1;text-align:left;font-size:19px;margin:0;}
+.exactrow .btn{width:auto;margin:0;padding:0 22px;flex:none;}
+input.rightin{border-color:var(--ok)!important;background:var(--okbg);}
+input.wrongin{border-color:var(--bad)!important;background:var(--badbg);animation:shake .4s ease;}
+/* prove it: two-column proof with pick-the-reason steps */
+.proof{margin-top:12px;border:1px solid var(--line);border-radius:12px;overflow:hidden;animation:rise .3s ease both;}
+.prow{display:grid;grid-template-columns:1.15fr 1fr;border-bottom:1px solid var(--line);}
+.prow:last-child{border-bottom:none;}
+.pstmt{padding:10px 12px;font-size:15.5px;line-height:1.45;background:#fff;}
+.pstmt .pno{color:var(--mut);font-weight:700;margin-right:6px;}
+.preason{padding:10px 12px;font-size:14.5px;line-height:1.45;border-left:1px solid var(--line);background:#fbfcfe;color:#9aa7c2;}
+.preason.done{color:var(--ok);font-weight:600;background:var(--okbg);}
+.preason.active{color:var(--ink);background:#fff8e1;}
+.ropts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.ropt{width:auto;margin:0;font-size:14.5px;font-weight:600;padding:9px 13px;background:#fff;color:var(--ink);border:1.5px solid var(--line);border-radius:999px;cursor:pointer;font-family:inherit;box-shadow:none;transition:transform .12s ease,border-color .2s,background .2s;}
+.ropt:active{transform:scale(.97);}
+.ropt.right{background:var(--okbg);border-color:var(--ok);color:var(--ok);}
+.ropt.wrongpick{background:var(--badbg);border-color:var(--bad);color:var(--bad);animation:shake .4s ease;}
+.ropt:disabled{opacity:.55;cursor:default;}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001s!important;animation-delay:0s!important;transition-duration:.001s!important;scroll-behavior:auto!important;}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<div class="screen on" id="s-home">
+  <div class="hero">
+    <h1>Geometry Study</h1>
+    <p class="herosub">Geometry Honors · Housen</p>
+    <span class="unitchip">Currently on <span id="unitlbl">Unit 2</span></span>
+  </div>
+  <div id="joinbanner" style="display:none"></div>
+  <nav class="menu">
+    <button class="menucard" onclick="startCurrentUnit()">
+      <span class="mic ic-a"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/></svg></span>
+      <span class="mtxt"><span class="mt">Practice the Current Unit</span><span class="md">Mixed questions from the unit you're on now</span></span>
+      <span class="chev">&rsaquo;</span>
+    </button>
+    <button class="menucard" onclick="showConcepts()">
+      <span class="mic ic-b"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5V5.5"/><path d="M20 18H6.5"/></svg></span>
+      <span class="mtxt"><span class="mt">Learn a Concept</span><span class="md">Recaps with worked examples, then practice</span></span>
+      <span class="chev">&rsaquo;</span>
+    </button>
+    <button class="menucard" onclick="showAssign()">
+      <span class="mic ic-c"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6l1 1 2-2.5M3.5 12l1 1 2-2.5M3.5 18l1 1 2-2.5"/></svg></span>
+      <span class="mtxt"><span class="mt">Practice by Assignment</span><span class="md">Sets grouped like your homework</span></span>
+      <span class="chev">&rsaquo;</span>
+    </button>
+    <button class="menucard" onclick="showCustom()">
+      <span class="mic ic-d"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></span>
+      <span class="mtxt"><span class="mt">Pick Your Own Topics</span><span class="md">You pick the topics — questions are made for you</span></span>
+      <span class="chev">&rsaquo;</span>
+    </button>
+    <button class="menucard" onclick="showArchive()">
+      <span class="mic ic-e"><svg viewBox="0 0 24 24"><path d="M3.5 8.5L5 3.5h14l1.5 5"/><path d="M5 8.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8.5"/><path d="M3.5 8.5h17"/><path d="M9.5 13h5"/></svg></span>
+      <span class="mtxt"><span class="mt">Review Past Units</span><span class="md">Topics from units you've finished</span></span>
+      <span class="chev">&rsaquo;</span>
+    </button>
+    <button class="menucard" onclick="openBoard()">
+      <span class="mic ic-f"><svg viewBox="0 0 24 24"><path d="M7 4h10v5.5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4.5M17 6h3a3 3 0 0 1-3 4.5"/><path d="M12 14.5V17M8.5 20.5h7M12 17l-1.8 3.5h3.6z"/></svg></span>
+      <span class="mtxt"><span class="mt">Leaderboard</span><span class="md">Ranked by time practiced and correct answers</span></span>
+      <span class="chev">&rsaquo;</span>
+    </button>
+  </nav>
+  <p class="sub" id="idline" style="margin-top:10px"></p>
+</div>
+
+<div class="screen" id="s-nounit">
+  <h2 id="nounittitle">Current Unit</h2>
+  <div class="card">
+    <p style="font-size:16px;line-height:1.6" id="nounitmsg">No Unit 2 topics yet — new topics are added as the unit is posted.</p>
+  </div>
+  <button class="btn" onclick="goUp('archive')">Review past units</button>
+  <button class="btn" onclick="goUp('topics')">Pick your own topics</button>
+  <button class="backbtn" onclick="goBack()">&larr; Back</button>
+</div>
+
+<div class="screen" id="s-signin">
+  <h2>Get on the leaderboard</h2>
+  <p class="sub" style="line-height:1.55">Sign up to get on the class leaderboard — your practice time and correct answers get tracked and ranked. This isn't like signing up for most things: <b>no email, no password, no account to create.</b> Just your first name and last initial, and you're on the board.</p>
+  <div class="card">
+    <input type="text" id="fname" maxlength="15" placeholder="First name" autocomplete="off">
+    <input type="text" id="lini" maxlength="1" placeholder="Last initial" autocomplete="off" style="width:60%">
+    <div id="midwrap" style="display:none">
+      <input type="text" id="midini" maxlength="1" placeholder="Middle initial" autocomplete="off" style="width:60%">
+      <p class="sub" style="margin:8px 0 0">Someone else already has your name. Add a middle initial to sign up separately.</p>
+    </div>
+    <button class="btn big" id="signinbtn" onclick="submitSignin()">Join the leaderboard</button>
+    <p class="err" id="signinerr"></p>
+  </div>
+  <button class="backbtn" onclick="goBack()">&larr; Back</button>
+</div>
+
+<div class="screen" id="s-verify">
+  <h2>That name's taken</h2>
+  <div class="card">
+    <p style="font-size:17px;line-height:1.5">Someone already signed up with that name.<br><b>Are you <span id="verifyname"></span>?</b></p>
+    <button class="btn big" onclick="imOwner()">That's me</button>
+    <button class="btn sec" onclick="notOwner()">Not me</button>
+  </div>
+  <button class="backbtn" onclick="goBack()">&larr; Back</button>
+</div>
+
+<div class="screen" id="s-waiting">
+  <h2>Waiting for approval</h2>
+  <div class="card">
+    <p style="font-size:16px;line-height:1.6">A request was sent to <b><span id="waitname"></span></b>'s first device. Once they tap approve on that device, you're in — this page updates on its own.</p>
+    <p class="sub" id="waitstatus" style="margin-bottom:0">Checking…</p>
+    <button class="btn sec" onclick="cancelWait()">Cancel</button>
+  </div>
+  <button class="backbtn" onclick="goBack()">&larr; Back</button>
+</div>
+
+<div class="screen" id="s-custom">
+  <h2>Pick Your Own Topics</h2>
+  <p class="sub">Check the topics you want to practice, then start. You're only choosing topics — every question is generated for you automatically.</p>
+  <div id="topicchecks"></div>
+  <button class="btn big" onclick="startCustom()">Start practice</button>
+  <p class="err" id="customerr"></p>
+  <button class="backbtn" onclick="goBack()">&larr; Back</button>
+</div>
+
+<div class="screen" id="s-concepts">
+  <h2>Learn a Concept</h2>
+  <p class="sub">Pick a topic — each one starts with a short step-by-step recap and a worked example, then gives you practice questions.</p>
+  <div id="conceptlist"></div>
+  <button class="backbtn" onclick="goBack()">&larr; Back</button>
+</div>
+
+<div class="screen" id="s-concept">
+  <h2 id="conceptname"></h2>
+  <p class="sub" id="conceptdesc"></p>
+  <button class="btn big" onclick="startRecap(RC.id)">Step-by-step recap</button>
+  <button class="btn" onclick="startPractice([RC.id],TOPICS[RC.id].name)">Practice this concept</button>
+  <button class="backbtn" onclick="goBack()">&larr; Back</button>
+</div>
+
+<div class="screen" id="s-recap">
+  <h2 id="recaptitle"></h2>
+  <p class="sub" id="recapintro"></p>
+  <div class="notebook" id="nb"></div>
+  <button class="btn big" id="recapnext" onclick="recapNext()">Start the recap &rarr;</button>
+  <button class="backbtn" onclick="goUp('concepts')">&larr; All concepts</button>
+</div>
+
+<div class="screen" id="s-practice">
+  <div class="topbar"><span id="prtitle"><b>Practice</b></span><span id="prtime">0:00</span></div>
+  <div class="card" id="qcard">
+    <span class="tag" id="ptag">TOPIC</span>
+    <div id="qtext"></div>
+    <div id="qzone"></div>
+  </div>
+  <div id="feed"></div>
+  <div id="workbox" style="display:none"></div>
+  <div id="workbtns" style="display:none;gap:8px">
+    <button class="btn sec" id="showwork" onclick="workToggle()" style="flex:1">Show the work</button>
+    <button class="btn sec" id="workall" onclick="workShowAll()" style="flex:none;width:auto;padding-left:18px;padding-right:18px">All lines</button>
+  </div>
+  <button class="btn big" id="prnext" onclick="nextQ()" style="display:none">Next question &rarr;</button>
+  <div class="topbar"><span id="prstats"></span><button class="backbtn" onclick="endPractice()">End session</button></div>
+</div>
+
+<div class="screen" id="s-done">
+  <h2>Session complete</h2>
+  <div class="card" id="donestats"></div>
+  <button class="btn big" onclick="goUp('')">Done</button>
+</div>
+
+<div class="screen" id="s-assign">
+  <h2>Practice by Assignment</h2>
+  <p class="sub">Problem sets grouped the same way as your homework assignments — pick a set to practice all of its topics together.</p>
+  <div id="assignlist"></div>
+  <button class="backbtn" onclick="goBack()">&larr; Back</button>
+</div>
+
+<div class="screen" id="s-archive">
+  <h2>Review Past Units</h2>
+  <p class="sub">Topics from units you've already finished — good for keeping old material fresh.</p>
+  <div id="archivelist"></div>
+  <button class="backbtn" onclick="goBack()">&larr; Back</button>
+</div>
+
+<div class="screen" id="s-board">
+  <h2>Leaderboard</h2>
+  <p class="sub">Ranked by time practiced or by correct answers.</p>
+  <div class="tglrow">
+    <button class="btn tgl" data-m="seconds" onclick="setBoard(null,'seconds')">Time spent</button>
+    <button class="btn tgl" data-m="correct" onclick="setBoard(null,'correct')">Correct answers</button>
+  </div>
+  <div class="tglrow">
+    <button class="btn tgl" data-r="day" onclick="setBoard('day')">Today</button>
+    <button class="btn tgl" data-r="week" onclick="setBoard('week')">This week</button>
+    <button class="btn tgl" data-r="ever" onclick="setBoard('ever')">All time</button>
+  </div>
+  <div id="boardrows" style="margin-top:8px"></div>
+  <button class="btn sec" onclick="loadBoard()">Refresh</button>
+  <button class="backbtn" onclick="goBack()">&larr; Back</button>
+</div>
+
+</div>
+<script>
+//__HELPERS_START__  (tests/test_topics.js extracts everything up to __HELPERS_END__
+const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[R(0,a.length-1)];
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(0,i);const t=a[i];a[i]=a[j];a[j]=t;}return a;}
+const PT=(x,y)=>`(${x}, ${y})`;
+const sgn=n=>n<0?`${n}`:`+${n}`;
+function mkQ(topic,q,correct,cands){
+  const set=new Set([correct]);const distract=[];
+  const pool=shuffle(cands);
+  for(const c of pool){if(!set.has(c)){set.add(c);distract.push(c);}if(distract.length>=3)break;}
+  let k=1;while(distract.length<3){const f=correct+'·'+(k++);if(!set.has(f)){set.add(f);distract.push(f);}}
+  const choices=shuffle([correct,...distract]);
+  return {topic,q,choices,answer:choices.indexOf(correct)};
+}
+
+// ---------- topic system ----------
+const TOPICS={};
+function registerTopic(t){TOPICS[t.id]=t;}
+//__HELPERS_END__
+const MANIFEST=/*__MANIFEST__*/null;
+/*__TOPIC_FILES__*/
+</script>
+<script>
+/*__CLIENT__*/
+</script>
+<script>
+// Auto-update: when a newer build is live, reload to it — but never in the
+// middle of a practice session or while someone is typing their signup.
+(function(){
+  var myBuild=window.__BUILD_ID__;
+  if(!myBuild||myBuild==='dev')return;
+  var UNSAFE={'s-practice':1,'s-signin':1};
+  var pendingFor=null,checking=false;
+  function unsafe(){
+    for(var id in UNSAFE){var el=document.getElementById(id);if(el&&el.classList.contains('on'))return true;}
+    return false;
+  }
+  function apply(){
+    if(!pendingFor||unsafe())return;
+    try{if(sessionStorage.getItem('upd_'+pendingFor))return;sessionStorage.setItem('upd_'+pendingFor,'1');}catch(e){}
+    fetch(location.pathname,{cache:'reload'}).then(function(){location.reload();},function(){location.reload();});
+  }
+  function check(){
+    if(checking)return;checking=true;
+    fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
+      var m=t.match(/__BUILD_ID__="([0-9a-f]+)"/);
+      if(m&&m[1]!==myBuild){pendingFor=m[1];apply();}
+      checking=false;
+    },function(){checking=false;});
+  }
+  document.addEventListener('visibilitychange',function(){if(!document.hidden){check();apply();}});
+  window.addEventListener('focus',function(){check();});
+  window.addEventListener('hashchange',function(){setTimeout(apply,60);});
+  setInterval(check,5*60*1000);
+  setInterval(apply,20*1000);
+  setTimeout(check,4000);
+})();
+</script>
+</body>
+</html>
