@@ -1,16 +1,34 @@
 # HANDOFF
 
-Last updated: Dec 2, 2026 (step 2). The source of truth is the `source`
-branch of `claudecoder1117/geometry-study`. Take the source from it before
-every build, so a deploy never drops changes made elsewhere.
+Last updated: Dec 10, 2026. The source of truth is the `source` branch of
+`claudecoder1117/geometry-study`. Since Dec 10, Claude Code on Oliver's Mac
+owns the source and all deploys, which go through `deploy.py` (see
+`CLAUDE.md`).
 
 ## Status
 
 | Step | What | State |
 |------|------|-------|
 | 1 | Per-attempt log (`Attempts` sheet) | **Live** since Dec 2 (build `2dd3b8b4c4dc`) |
-| 2 | Mastery view for one student (oliver H.), Unit 4 | **Built and tested, not deployed** |
+| 2 | Mastery view for one student (oliver H.), Unit 4 | **Live** since Dec 2 (build `5910ca954ef4`) |
 | 3 | Classroom ingestion prototype | Not started |
+
+## Dec 10: one owner, one deploy path
+
+The Dec 3 and Dec 9 deploys (new topics Isosceles & Equilateral Triangles
+and Congruent Triangles) were built from a copy that never reached
+`source`. They are recovered in commit `ee43e32`, and a build of it is
+byte-identical to the page that was live (`7557e7a6579e`).
+
+To keep that from happening again:
+
+- `deploy.py` is now the only way to deploy. It builds from the pushed
+  `source` commit, runs every test, updates Pages and the mirror together,
+  records `source@<sha>` in the `main` commit, and refuses to deploy if
+  the live page holds anything `source` doesn't.
+- `tools/recover_live.py` pulls topics deployed from elsewhere back into
+  `topics/` and proves the rebuild is byte-identical.
+- `CLAUDE.md` holds the working rules for this repo.
 
 ## Step 2: what changed
 
@@ -72,15 +90,11 @@ auto-update script and build id, the school mirror, `backend/Code.gs`. No
 - `HANDOFF.md`: this file.
 - `backend/Code.gs`: **not changed**, so no Apps Script redeploy.
 
-## Deploying step 2
+## Deploying
 
-1. Copy from `source` into the build folder: `client.js`, `template.html`,
-   `HANDOFF.md`, `tests/` (all files).
-2. Run `sh tests/run_all.sh`; everything must pass (the browser test prints
-   SKIP without Playwright).
-3. Run `python3 build.py`, deploy `index.html` to Pages (`main`), then run
-   `push_mirror.py`.
-4. **No Apps Script step** this time.
+`python3 deploy.py` (with `NODE_PATH` set for the browser test). Use
+`python3 deploy.py --check` first to see what is live. Step 2 needed no
+Apps Script change.
 
 ## How to check it
 
@@ -90,7 +104,7 @@ auto-update script and build id, the school mirror, `backend/Code.gs`. No
 NODE_PATH=/path/to/node_modules sh tests/run_all.sh
 ```
 
-Expect: 21 topics, 27 mastery, 77 backend, 26 build and 46 browser checks
+Expect: 23 topics, 27 mastery, 77 backend, 26 build and 47 browser checks
 passing.
 
 **Live, after the deploy:**
@@ -122,10 +136,13 @@ passing.
 
 ## Known limits and open items
 
-- Concept = topic, so Unit 4 shows only 2 rows. Finer concept tags in the
+- Concept = topic, so Unit 4 shows one row per topic (4 now). Finer concept tags in the
   generators (e.g. exterior angle vs. missing angle) would give more
   useful rows. Not done.
 - Possible older leaderboard bug: if `TimeLog` column B holds real dates
   rather than text, the Day and Week tabs are always empty. Unconfirmed.
 - The `source` branch is public, and `BRIEF.md` and the kickoff name the
   teacher and family members. Consider moving the source to a private repo.
+- Nothing yet uses mastery to choose questions: practice still draws
+  evenly from the chosen topics. The design's "weak concepts heaviest" loop
+  is the next piece (step 2b).

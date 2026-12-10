@@ -39,9 +39,10 @@ study/
 ## Build
 
 ```
-cd ~/workspace/games/study
-python3 build.py          # writes index.html
+python3 build.py          # writes index.html (gitignored on `source`)
 sh tests/run_all.sh       # run before/after changes
+python3 deploy.py --check # what is live vs. this branch
+python3 deploy.py         # test, deploy Pages + the mirror, verify (see CLAUDE.md)
 ```
 
 The browser test needs Playwright with Chromium; point `NODE_PATH` at a
@@ -129,7 +130,7 @@ stay queued (up to 500) and go up once it does.
 Query one student's rows with `myAttempts` (token required, own rows
 only, optional `concept=` / `topic=` / `since=`). In the app's console:
 `api('myAttempts',{token:ME.token,concept:'triangle-angle-sum'},console.log)`.
-Nothing computes mastery yet.
+The mastery view (below) is built on it.
 
 ## Mastery view (preview)
 
@@ -170,9 +171,11 @@ Adding a topic is data-only:
 each topic's `units` array: when the current unit has no topics, it
 shows a plain empty state and links to Archive / Custom practice.
 
-## Go-live checklist (not done)
+## Deploying
 
-- [ ] Create spreadsheet, paste backend/Code.gs, run setup, deploy web app
-- [ ] Put exec URL in backend.json, rebuild index.html
-- [ ] Deploy index.html to a static host (GitHub Pages like the gauntlet
-      app — NOT done by the builder; do not touch the gauntlet app)
+GitHub Pages serves the `main` branch, which holds only the built
+`index.html`. The school mirror is the same page, served by the backend's
+web app from the `AppHtml` sheet. `deploy.py` updates both from the pushed
+`source` commit and checks that each one serves the new build id.
+`push_mirror.py` (used by `deploy.py`) needs `.push_key`, the backend's
+`PUSH_KEY` script property, which is gitignored.
