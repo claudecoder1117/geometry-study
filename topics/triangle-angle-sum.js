@@ -12,7 +12,7 @@ registerTopic({
   tag: 'TRIANGLE',
   units: ['4'],
   added: '2026-11-24',
-  assignments: ['triangles-packet-pp-3-4'],
+  assignments: ['triangles-packet-pp-3-4', 'pp-4-5-hw'],
   vocab: [
     { f: 'Triangle Angle-Sum Theorem', b: 'The three interior angles of any triangle add up to 180°. If you know two angles, the third is 180° minus their sum.' },
     { f: 'Exterior angle', b: 'An angle formed outside a triangle by extending one of its sides. It sits next to an interior angle on a straight line, so the two add to 180°.' },

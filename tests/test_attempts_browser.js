@@ -364,10 +364,15 @@ const queueLen = (f) => f.evaluate(() => JSON.parse(localStorage.getItem('gs_aq'
       const readView = () => page.$$eval('#masteryrows .mrow', (rs) => rs.map((r) =>
         [r.getAttribute('data-concept'), r.querySelector('.mchip').textContent, r.querySelector('.mstat').textContent]));
       eq(await page.textContent('#masterytitle'), 'My Mastery: Unit 4', 'title names the current unit');
-      eq(await readView(), [
-        ['classifying-triangles', 'Mastered', '100% · 6 tries'],
-        ['triangle-angle-sum', 'Weak', '0% · 5 tries'],
-      ], 'one row per Unit 4 concept with the right band');
+      // every current-unit topic gets a row, in pool order; untouched ones say Not started
+      const known = {
+        'classifying-triangles': ['Mastered', '100% · 6 tries'],
+        'triangle-angle-sum': ['Weak', '0% · 5 tries'],
+      };
+      const pool = await page.evaluate(() => currentPool());
+      check(pool.includes('classifying-triangles') && pool.includes('triangle-angle-sum'), 'Unit 4 pool has both practiced topics');
+      eq(await readView(), pool.map((id) => [id].concat(known[id] || ['Not started', 'No answers yet'])),
+        'one row per Unit 4 concept with the right band');
       eq(await page.$eval('.m-mastered .mfill', (e) => e.style.width), '100%', 'bar fill matches the percent');
 
       // An answer the server hasn't got yet still counts, and isn't
