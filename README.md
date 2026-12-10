@@ -113,8 +113,9 @@ recorded as one row in the `Attempts` sheet, next to (not instead of)
 
 - `ts` is epoch milliseconds, a plain number; `time` is the same moment
   as a readable date-time.
-- `concept` is the topic id unless a generated question carries its own
-  `concept` slug (none do yet).
+- `concept` is what the question practices: the question's own `concept`
+  tag (Unit 4 topics tag every question type), `vocab` for flashcards,
+  otherwise the topic id.
 - `kind` is `mc`, `exact`, `flash` (self-graded) or `prove` (correct =
   every reason picked right the first time).
 - Only signed-in students are logged, like time. No question text or
@@ -132,14 +133,19 @@ only, optional `concept=` / `topic=` / `since=`). In the app's console:
 `api('myAttempts',{token:ME.token,concept:'triangle-angle-sum'},console.log)`.
 The mastery view (below) is built on it.
 
-## Mastery view (preview)
+## Mastery view and adaptive practice (preview)
 
 `#/mastery` ("My Mastery" on the home screen) shows weak / shaky / mastered
-for each concept in the current unit, from `myAttempts` plus any answers
-still queued on the device. Accuracy is recency-weighted (each older answer
-counts 0.85x the next): weak under 70%, mastered over 85% with the last 3
-right, shaky in between. Only accounts in `MASTERY_PREVIEW` (client.js)
-see it. Details and how to check: `HANDOFF.md`.
+for each concept in the current unit, grouped by topic, from `myAttempts`
+plus any answers still queued on the device. Accuracy is recency-weighted
+(each older answer counts 0.85x the next): weak under 70%, mastered over
+85% with the last 3 right, shaky in between.
+
+For the same accounts, practice is adaptive: each question aims at one
+concept, picked at random weighted by band (weak 5, shaky 3, not started
+3, mastered 1), and "Practice my weak spots" serves only weak and shaky
+concepts. Only accounts in `MASTERY_PREVIEW` (client.js) get either.
+Details and how to check: `HANDOFF.md`.
 
 ## Updating the backend (keep the same URL)
 
@@ -162,6 +168,11 @@ Adding a topic is data-only:
    recap: {title, intro, steps: [{h, body, ex: [lines...]}]}` with a
    `generate()` function returning `mkQ(...)`. Problems must be
    original procedurally generated questions — never copies of homework.
+   Optional but wanted for the current unit: `concepts: {slug: 'Name'}`
+   and `q.concept = 'slug'` on every question `generate()` returns, so
+   mastery and adaptive practice can tell the question types apart
+   (`tests/test_topics.js` checks every tag is declared and every declared
+   concept comes up).
 2. Add the slug to `manifest.json` `active` (or `archive`), optionally
    extend `assignmentSets` (a set may have an empty `topics` list — it
    renders as "No problems posted yet").

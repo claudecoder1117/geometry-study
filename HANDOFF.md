@@ -11,7 +11,87 @@ owns the source and all deploys, which go through `deploy.py` (see
 |------|------|-------|
 | 1 | Per-attempt log (`Attempts` sheet) | **Live** since Dec 2 (build `2dd3b8b4c4dc`) |
 | 2 | Mastery view for one student (oliver H.), Unit 4 | **Live** since Dec 2 (build `5910ca954ef4`) |
+| 2b | Adaptive practice + finer concepts (oliver H.) | **Built and tested, not deployed** |
 | 3 | Classroom ingestion prototype | Not started |
+
+## Step 2b: adaptive practice
+
+Step 2 showed mastery but didn't use it. Now it picks the questions, the
+way the design says: weak concepts most, shaky ones often, mastered ones
+now and then for review. Preview account only (`MASTERY_PREVIEW`), like
+the mastery view.
+
+**Finer concepts.** Each Unit 4 question type is tagged with what it
+practices (`q.concept`), and each topic lists its concepts with names
+(`concepts: {...}` in the topic file). Flashcards count as the topic's
+`vocab` concept. Unit 4 now has 16 concepts instead of 4 topics:
+
+- Classifying Triangles: naming by sides, naming by angles, sides and
+  angles together, vocabulary
+- Triangle Angle Sum: finding the third angle, solving for x with the
+  180° sum, exterior angles, vocabulary
+- Isosceles & Equilateral: base and vertex angles, exterior angles,
+  solving for x, vocabulary
+- Congruent Triangles: corresponding parts, which postulate proves it,
+  finding measures and x, vocabulary
+
+Older topics are untagged and work exactly as before (one concept = the
+topic). Tagging is for everyone: every student's answers are now logged
+with the finer concept, but only the preview account's practice changes.
+
+**How it picks.** When a session starts it loads your answers (same as
+the mastery screen, plus anything still queued on the device). Each
+question then picks a concept at random, weighted by band: weak 5, shaky
+3, not started 3, mastered 1. One weak concept among 15 mastered comes up
+25% of the time instead of 1 in 16. Your answers in the session count
+right away, so a concept you keep missing keeps coming back. Until the
+answers load (about a second), questions come the usual way. The tag
+above each question names its concept ("TRIANGLE · Exterior angles"),
+and the practice screen says "Adaptive". Generators choose a question
+type at random, so asking for a concept means drawing until one matches
+(at most 40 draws; a concept is at least 1 in 9 of its topic's types).
+
+**Practice my weak spots.** A button on My Mastery, shown when anything
+is weak or shaky. It starts a session with only those concepts, weakest
+most often.
+
+**Mastery screen.** One row per concept under a heading for each topic,
+including concepts not started yet. Answers logged before the tags
+(recorded under the topic id) show as "Earlier mixed practice" under
+their topic.
+
+**Also fixed:** the "Get on the leaderboard" button no longer stays on
+the home screen right after signing up.
+
+**No backend change.**
+
+### Files changed in step 2b
+
+- `topics/{classifying-triangles,triangle-angle-sum,isosceles-triangles,congruent-triangles}.js`:
+  `concepts` list, and `q.concept` on every question type.
+- `client.js`: mastery math block (per-topic concept grouping, declared
+  concepts, `practiceTargets`, `pickWeighted`, `PRACTICE_WEIGHT`);
+  adaptive session code (`adaptStart`, `adaptRecord`, `adaptAim`,
+  `generateFor`); `nextQ` aims at a concept when adaptive;
+  `completeQuestion` logs flashcards as `vocab`; grouped mastery screen
+  and the weak-spots button; sign-up button fix.
+- `template.html`: `#pradapt` line on the practice screen,
+  `#masteryfocus` on My Mastery, styles (`.mtopic`, `.mfocus`).
+- Tests: `test_topics.js` (every question's concept is declared and every
+  declared concept comes up), `test_mastery.js` (grouping, targets, exact
+  pick proportions), `test_build.js` (adaptive is gated),
+  `test_attempts_browser.js` (scenario 9: adaptive end to end; scenarios
+  2, 4, 8 check concepts).
+
+### Checking step 2b live
+
+1. Signed in as oliver H., practice the current unit. Under the title:
+   "Adaptive: what you miss comes back more often", and each question's
+   tag names its concept.
+2. Miss one concept on purpose a few times: it starts coming up more.
+3. My Mastery shows the concepts under topic headings. With anything weak
+   or shaky, "Practice my weak spots" appears and serves only those.
+4. Anyone else: no adaptive line, plain tags, practice as before.
 
 ## Dec 10: one owner, one deploy path
 
@@ -54,7 +134,7 @@ and 85%, and "`pct`% · `n` tries".
 - Examples: 6 right then 1 wrong = 78%, shaky. 10 right = mastered; one
   slip makes it 82%, shaky; 3 more right = 90%, mastered again.
 
-**Concept = topic id today.** No generator tags finer concepts yet. If a
+**Concept = topic id (in step 2; step 2b added finer concepts).** No generator tagged finer concepts yet. If a
 generated question ever carries `concept: 'some-slug'`, that concept gets
 its own row under its topic automatically.
 
@@ -104,7 +184,7 @@ Apps Script change.
 NODE_PATH=/path/to/node_modules sh tests/run_all.sh
 ```
 
-Expect: 23 topics, 27 mastery, 77 backend, 26 build and 47 browser checks
+Expect: 23 topics, 40 mastery, 77 backend, 28 build and 74 browser checks
 passing.
 
 **Live, after the deploy:**
@@ -136,13 +216,12 @@ passing.
 
 ## Known limits and open items
 
-- Concept = topic, so Unit 4 shows one row per topic (4 now). Finer concept tags in the
-  generators (e.g. exterior angle vs. missing angle) would give more
-  useful rows. Not done.
+- Only Unit 4 topics carry concept tags. Older units are one concept per
+  topic; tag them when they come back for review.
 - Possible older leaderboard bug: if `TimeLog` column B holds real dates
   rather than text, the Day and Week tabs are always empty. Unconfirmed.
 - The `source` branch is public, and `BRIEF.md` and the kickoff name the
   teacher and family members. Consider moving the source to a private repo.
-- Nothing yet uses mastery to choose questions: practice still draws
-  evenly from the chosen topics. The design's "weak concepts heaviest" loop
-  is the next piece (step 2b).
+- Adaptive practice and the mastery view are still preview-only. Opening
+  them to the class is one line (`MASTERY_PREVIEW`), once the bands look
+  right on real data.

@@ -10,6 +10,10 @@
 //     arrays (flashcards) are well formed; generateProve() returns short
 //     proofs whose steps have >=3 unique reason options and a valid
 //     answer index.
+//   - concepts (optional per topic): `concepts` maps each concept slug to
+//     a name; every generated question's `concept` is one of them, and
+//     every declared concept actually comes up (adaptive practice asks for
+//     questions by concept). A topic without `concepts` tags nothing.
 // Also validates the manifest: currentUnit present, no slug in both
 // active and archive, assignmentSets reference real topic ids, and every
 // topic's `assignments` array references existing set ids.
@@ -105,12 +109,29 @@ for (const slug of slugs) {
       }
     }
   }
+  // concepts, when a topic declares them
+  const declared = t.concepts ? Object.keys(t.concepts) : [];
+  if (t.concepts !== undefined) {
+    check(t.concepts && typeof t.concepts === 'object' && declared.length >= 2, `${slug}: concepts needs >=2 entries`);
+    for (const c of declared) {
+      check(/^[a-z0-9][a-z0-9-]{0,47}$/.test(c), `${slug}: concept '${c}' is not a slug`);
+      check(c !== 'vocab' && c !== slug, `${slug}: concept '${c}' is reserved (vocab = flashcards, the topic id = untagged)`);
+      check(nonEmpty(t.concepts[c]), `${slug}: concept '${c}' needs a name`);
+    }
+  }
+  const seenConcepts = new Set();
   // 300 structural samples
   const norm = (s) => String(s).toLowerCase().replace(/\s+/g, '').replace(/−/g, '-');
   for (let i = 0; i < 300; i++) {
     let p;
     try { p = t.generate(); }
     catch (e) { check(false, `${slug}: generate() threw: ${e.message}`); break; }
+    if (declared.length) {
+      check(p && declared.includes(p.concept), `${slug}: question concept '${p && p.concept}' is not declared`);
+      seenConcepts.add(p && p.concept);
+    } else {
+      check(p && p.concept === undefined, `${slug}: question has concept '${p && p.concept}' but the topic declares no concepts`);
+    }
     check(p && p.choices && p.choices.length === 4, `${slug}: not 4 choices`);
     check(new Set(p.choices).size === 4, `${slug}: duplicate choices ${JSON.stringify(p.choices)}`);
     check(p.answer >= 0 && p.answer < 4, `${slug}: bad answer index`);
@@ -136,6 +157,7 @@ for (const slug of slugs) {
       }
     }
   }
+  for (const c of declared) check(seenConcepts.has(c), `${slug}: concept '${c}' never came up in 300 questions`);
 }
 console.log(fails === 0 ? `ALL TESTS PASSED (${slugs.length} topics)` : `${fails} FAILURES`);
 process.exit(fails === 0 ? 0 : 1);

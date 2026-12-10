@@ -183,7 +183,7 @@ function route(){
         // A pending session request always wins: it means the user just
         // tapped a practice entry point, even if a stale session object
         // is still around from earlier navigation.
-        if(SESSION_REQ){var q=SESSION_REQ;SESSION_REQ=null;startPractice(q.pool,q.title);}
+        if(SESSION_REQ){var q=SESSION_REQ;SESSION_REQ=null;startPractice(q.pool,q.title,q.focus);}
         else if(PR){show('s-practice');}
         else{replaceNav('');}
         break;
@@ -225,7 +225,8 @@ function getDeviceId(){
 function saveMe(){try{localStorage.setItem('gs_me',JSON.stringify(ME));}catch(e){}}
 function renderIdLine(){
   var el=$('idline');if(!el)return;
-  if(ME&&ME.token){el.innerHTML='You\'re on the leaderboard as <b>'+esc(ME.name)+'</b> — your practice time and correct answers count. Which topics you get right or wrong is saved too (just right/wrong, never what you typed).';}
+  if(ME&&ME.token){var sw=$('signinwrap');if(sw)sw.remove();
+    el.innerHTML='You\'re on the leaderboard as <b>'+esc(ME.name)+'</b> — your practice time and correct answers count. Which topics you get right or wrong is saved too (just right/wrong, never what you typed).';}
   else{el.innerHTML='';var w=$('signinwrap');if(w)w.remove();
     var b=document.createElement('button');b.id='signinwrap';b.className='btn sec';b.textContent='Get on the leaderboard — no email needed';b.onclick=function(){nav('signup');};
     el.parentNode.insertBefore(b,el.nextSibling);}
@@ -558,14 +559,16 @@ function tryExact(){
 // (vocabulary, tap to flip, self-graded), and prove (build a short proof
 // by picking the reason for each step). Any format can be followed by a
 // worked solution on notebook paper when the generator provides one.
-var PR=null; // {pool,title,answered,correct,elapsed,flushedSecs,flushedCorrect,current}
-function startPractice(topicIds,title){
+var PR=null; // {pool,title,focus,answered,correct,elapsed,flushedSecs,flushedCorrect,current}
+// focus (optional): [{topic,concept}] — aim only at these concepts (Weak Spots)
+function startPractice(topicIds,title,focus){
   topicIds=topicIds.filter(function(s){return TOPICS[s];});
   if(!topicIds.length)return;
-  if(!IN_ROUTE){SESSION_REQ={pool:topicIds,title:title};nav('practice');return;}
-  PR={pool:topicIds,title:title,answered:0,correct:0,elapsed:0,flushedSecs:0,flushedCorrect:0,current:null};
+  if(!IN_ROUTE){SESSION_REQ={pool:topicIds,title:title,focus:focus||null};nav('practice');return;}
+  PR={pool:topicIds,title:title,focus:focus||null,answered:0,correct:0,elapsed:0,flushedSecs:0,flushedCorrect:0,current:null};
   $('prtitle').innerHTML='<b>'+esc(title)+'</b>';
   show('s-practice');
+  adaptStart();
   nextQ();
 }
 var WP_PEND=null; // worked solution waiting for the "Show the work" tap
@@ -576,19 +579,23 @@ function nextQ(){
   var sw=$('showwork');sw.disabled=false;sw.textContent='Show the work';
   $('feed').textContent='';$('feed').className='';
   $('prnext').style.display='none';
-  var tid=PR.pool[Math.floor(Math.random()*PR.pool.length)];
+  // Adaptive (see adaptAim): aim at one concept. Otherwise any topic in the
+  // pool, in the usual mix of formats.
+  var aim=adaptAim(),c=aim&&aim.concept;
+  var tid=aim?aim.topic:PR.pool[Math.floor(Math.random()*PR.pool.length)];
   var t=TOPICS[tid];
-  $('ptag').textContent=t.tag;
-  if(t.generateProve&&Math.random()<0.35){
+  var tagged=!!c&&c!=='vocab'&&c!==tid; // one of the topic's declared concepts
+  $('ptag').textContent=aim?t.tag+' · '+conceptLabel(tid,c):t.tag;
+  if(!tagged&&c!=='vocab'&&t.generateProve&&Math.random()<0.35){
     var pv=t.generateProve();
     PR.current={kind:'prove',pv:pv,step:0,clean:true,p:null};
     renderProve(pv);
-  }else if(t.vocab&&t.vocab.length&&Math.random()<0.3){
+  }else if(c==='vocab'||(!c&&t.vocab&&t.vocab.length&&Math.random()<0.3)){
     var v=t.vocab[Math.floor(Math.random()*t.vocab.length)];
     PR.current={kind:'flash',v:v,p:null};
     renderFlash(t,v);
   }else{
-    var p=t.generate();
+    var p=tagged?generateFor(t,c):t.generate();
     $('qtext').textContent=p.q;
     if(typeable(p.choices[p.answer])&&Math.random()<0.35){
       PR.current={kind:'exact',p:p};
@@ -604,8 +611,10 @@ function nextQ(){
 }
 function completeQuestion(ok,answerText,noMsg){
   var cur=PR.current;if(!cur)return;PR.current=null;
+  var concept=cur.kind==='flash'?'vocab':(cur.p||cur.pv||{}).concept;
   PR.answered++;if(ok)PR.correct++;
-  logAttempt(cur.topic,cur.kind,ok,(cur.p||cur.pv||{}).concept);
+  logAttempt(cur.topic,cur.kind,ok,concept);
+  adaptRecord(cur.topic,concept,ok);
   var f=$('feed');
   if(answerText){f.textContent=ok?'Correct.':'Not quite — the answer is '+answerText+'.';}
   else{f.textContent=ok?'Correct.':(noMsg||'Not quite.');}
@@ -885,25 +894,60 @@ function masteryOf(attempts){
   return {band:masteryBand(pct,streak),pct:pct,tries:a.length,streak:streak};
 }
 // One entry per concept of the given topics, in topic order. Attempts on
-// other topics are ignored. A topic with no answers yet still gets a row.
-// A topic's own concept (concept == topic) comes first, then any finer
-// concepts its questions carry, alphabetically.
-function masteryConcepts(attempts,topicIds){
+// other topics are ignored. `declared` (optional) maps a topic id to its
+// concepts in display order; each of those gets a row even before any
+// answers. Concepts that were answered but aren't declared (say, answers
+// from before a topic's questions were tagged, recorded under the topic
+// id) follow: the topic's own id first, then the rest A-Z. A topic with
+// nothing declared and no answers gets one row for the topic itself.
+// Concepts are per topic: 'vocab' in two topics is two rows.
+function masteryConcepts(attempts,topicIds,declared){
   var by={};
   attempts.forEach(function(r){
     if(topicIds.indexOf(r.topic)<0)return;
-    var c=r.concept||r.topic;
-    if(!by[c])by[c]={topic:r.topic,list:[]};
-    by[c].list.push(r);
+    var c=r.concept||r.topic,k=r.topic+'|'+c;
+    if(!by[k])by[k]={topic:r.topic,concept:c,list:[]};
+    by[k].list.push(r);
   });
   var out=[];
   topicIds.forEach(function(t){
-    var cs=Object.keys(by).filter(function(c){return by[c].topic===t;})
+    var decl=(declared&&declared[t])||[];
+    var extra=Object.keys(by).filter(function(k){return by[k].topic===t&&decl.indexOf(by[k].concept)<0;})
+      .map(function(k){return by[k].concept;})
       .sort(function(x,y){return x===t?-1:y===t?1:x<y?-1:x>y?1:0;});
+    var cs=decl.concat(extra);
     if(!cs.length)cs=[t];
-    cs.forEach(function(c){out.push({topic:t,concept:c,m:masteryOf(by[c]?by[c].list:[])});});
+    cs.forEach(function(c){var e=by[t+'|'+c];out.push({topic:t,concept:c,m:masteryOf(e?e.list:[])});});
   });
   return out;
+}
+
+// Adaptive practice. How often a concept comes up, relative to the others,
+// by its band: weak ones most, shaky and not-yet-tried ones often,
+// mastered ones now and then as review.
+var PRACTICE_WEIGHT={weak:5,shaky:3,'new':3,mastered:1};
+// The concepts a session can aim questions at: only declared ones (there's
+// no way to ask for the rest), and only those in `focus` ([{topic,concept}])
+// when given. Each comes with its mastery, from `attempts`.
+function practiceTargets(attempts,topicIds,declared,focus){
+  return masteryConcepts(attempts,topicIds,declared).filter(function(e){
+    if(((declared&&declared[e.topic])||[]).indexOf(e.concept)<0)return false;
+    return !focus||focus.some(function(f){return f.topic===e.topic&&f.concept===e.concept;});
+  });
+}
+// Pick one target at random, weighted by band. rnd() returns [0,1).
+// null when there is nothing to pick.
+function pickWeighted(targets,rnd){
+  var w=targets.map(function(e){return PRACTICE_WEIGHT[e.m.band]||0;});
+  var total=w.reduce(function(a,b){return a+b;},0);
+  if(!(total>0))return null;
+  var x=rnd()*total,last=null;
+  for(var i=0;i<targets.length;i++){
+    if(!w[i])continue;
+    last=targets[i];x-=w[i];
+    if(x<0)return targets[i];
+  }
+  return last;
 }
 //__MASTERY_END__
 
@@ -943,18 +987,104 @@ function loadMastery(){
   })();
 }
 var BAND_LABEL={weak:'Weak',shaky:'Shaky',mastered:'Mastered','new':'Not started'};
+// The concepts a topic's questions can be aimed at: its declared concepts
+// (an untagged topic: the topic itself), plus 'vocab' for its flashcards.
+function declaredConcepts(t){
+  var c=t.concepts?Object.keys(t.concepts):[t.id];
+  return t.vocab&&t.vocab.length?c.concat(['vocab']):c;
+}
+function declaredMap(ids){var m={};ids.forEach(function(id){if(TOPICS[id])m[id]=declaredConcepts(TOPICS[id]);});return m;}
 function conceptLabel(topic,concept){
-  if(concept===topic&&TOPICS[topic])return TOPICS[topic].name;
+  var t=TOPICS[topic];
+  if(concept==='vocab')return 'Vocabulary';
+  if(t&&t.concepts&&t.concepts[concept])return t.concepts[concept];
+  if(concept===topic&&t)return t.concepts?'Earlier mixed practice':t.name;
   var s=String(concept).replace(/-/g,' ');return s.charAt(0).toUpperCase()+s.slice(1);
+}
+// A generated question for one concept: generators pick a question type at
+// random, so draw until one matches (each concept is at least 1 in 9 of a
+// topic's types, so 40 draws practically never miss; if they do, the last
+// draw is still a fine question and is logged under its own concept).
+function generateFor(t,concept){
+  var p;
+  for(var i=0;i<40;i++){p=t.generate();if(p.concept===concept)break;}
+  return p;
+}
+
+// ---- adaptive practice (preview accounts only) ----
+// When a session starts, load the student's answers like the mastery
+// screen does; from then on every question aims at one concept, picked by
+// pickWeighted. Until the answers arrive (or if they can't load), the
+// session picks the usual way. Answers given during the session are added
+// as they happen, so a concept that keeps being missed keeps coming back.
+var ADAPT=null; // {rows:[...]|null, pend:[...], snap:bool}
+function adaptStart(){
+  ADAPT=null;
+  var note=$('pradapt');if(note)note.style.display='none';
+  if(!masteryAllowed())return;
+  var a=ADAPT={rows:null,pend:[],snap:false},waited=0;
+  flushAttempts(false);
+  (function go(){
+    if(a!==ADAPT)return;
+    if(AQ_BUSY&&waited<6000){waited+=200;setTimeout(go,200);return;}
+    var queued=queuedAttempts();a.snap=true;
+    api('myAttempts',{token:ME.token},function(d){
+      if(a!==ADAPT||!d||!d.ok||!d.rows)return;
+      a.rows=d.rows.concat(queued,a.pend);a.pend=null;
+      if(note)note.style.display='';
+    });
+  })();
+}
+function adaptRecord(topic,concept,ok){
+  if(!ADAPT)return;
+  var r={ts:Date.now(),topic:topic,concept:concept||topic,correct:ok?1:0};
+  if(ADAPT.rows)ADAPT.rows.push(r);
+  else if(ADAPT.snap)ADAPT.pend.push(r); // before the snapshot it's in the queue copy
+}
+function adaptAim(){
+  if(!PR)return null;
+  if(!ADAPT||!ADAPT.rows){
+    // a Weak Spots session sticks to its concepts even before the answers load
+    return PR.focus&&PR.focus.length?PR.focus[Math.floor(Math.random()*PR.focus.length)]:null;
+  }
+  return pickWeighted(practiceTargets(ADAPT.rows,PR.pool,declaredMap(PR.pool),PR.focus),Math.random);
+}
+
+var MASTERY_FOCUS=[];
+function practiceWeakSpots(){
+  if(!MASTERY_FOCUS.length)return;
+  var ids=[];
+  MASTERY_FOCUS.forEach(function(f){if(ids.indexOf(f.topic)<0)ids.push(f.topic);});
+  startPractice(ids,'Weak Spots',MASTERY_FOCUS.slice());
+}
+function renderFocus(list){
+  var box=$('masteryfocus');if(!box)return;
+  MASTERY_FOCUS=list.filter(function(e){return e.m.band==='weak'||e.m.band==='shaky';})
+    .map(function(e){return {topic:e.topic,concept:e.concept};});
+  if(!MASTERY_FOCUS.length){box.innerHTML='';return;}
+  var nw=list.filter(function(e){return e.m.band==='weak';}).length,ns=MASTERY_FOCUS.length-nw;
+  var parts=[];if(nw)parts.push(nw+' weak');if(ns)parts.push(ns+' shaky');
+  box.innerHTML='<button class="btn big" id="weakbtn" onclick="practiceWeakSpots()">Practice my weak spots</button>'
+    +'<p class="sub mfocus">Only your '+parts.join(' and ')+' concept'+(MASTERY_FOCUS.length===1?'':'s')+', weakest most often.</p>';
 }
 function renderMastery(attempts){
   var box=$('masteryrows');if(!box)return;
-  var list=masteryConcepts(attempts,currentPool());
+  var pool=currentPool(),declared=declaredMap(pool);
+  var list=masteryConcepts(attempts,pool,declared);
+  renderFocus(practiceTargets(attempts,pool,declared));
   if(!list.length){box.innerHTML='<p class="sub">No topics in this unit yet.</p>';return;}
   box.innerHTML='';
-  list.forEach(function(e){
+  list.forEach(function(e,i){
+    // a heading over each topic's rows, unless its only row is the topic itself
+    if(!i||list[i-1].topic!==e.topic){
+      var mine=list.filter(function(x){return x.topic===e.topic;});
+      if(!(mine.length===1&&mine[0].concept===e.topic)){
+        var h=document.createElement('div');h.className='mtopic';h.textContent=TOPICS[e.topic]?TOPICS[e.topic].name:e.topic;
+        box.appendChild(h);
+      }
+    }
     var m=e.m,row=document.createElement('div');
-    row.className='mrow m-'+m.band;row.setAttribute('data-concept',e.concept);
+    row.className='mrow m-'+m.band;row.setAttribute('data-concept',e.concept);row.setAttribute('data-topic',e.topic);
     var stat;
     if(m.band==='new')stat='No answers yet';
     else{

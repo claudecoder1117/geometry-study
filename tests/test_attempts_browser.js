@@ -18,8 +18,14 @@
 //   7. mirror-style load (the app document.write()-ten into an iframe, the
 //      way the Apps Script mirror serves it): the attempt log works there
 //   8. the mastery view: only the preview account sees it; one row per
-//      Unit 4 concept with the right band; answers not uploaded yet count,
-//      and aren't double-counted once they upload
+//      Unit 4 concept (declared concepts, grouped under topic headings)
+//      with the right band; answers not uploaded yet count, and aren't
+//      double-counted once they upload
+//   9. adaptive practice: off for everyone but the preview account; for it,
+//      a weak concept comes up 5x as often as a mastered one, each question
+//      really is from the concept it's labelled with, answers feed the
+//      session without double counting, and "Practice my weak spots" asks
+//      only for weak and shaky concepts
 //
 // Needs Playwright with Chromium installed:
 //   NODE_PATH=/path/to/node_modules node tests/test_attempts_browser.js
@@ -115,7 +121,9 @@ async function startPractice(f, pool) {
 async function answerOne(f, wrong) {
   const q = await f.evaluate(() => {
     const c = PR.current;
-    return c && { kind: c.kind, topic: c.topic, ans: c.p ? c.p.answer : null, ansText: c.p ? c.p.choices[c.p.answer] : null,
+    return c && { kind: c.kind, topic: c.topic, concept: c.kind === 'flash' ? 'vocab' : ((c.p || c.pv || {}).concept || c.topic),
+      tag: document.getElementById('ptag').textContent,
+      ans: c.p ? c.p.answer : null, ansText: c.p ? c.p.choices[c.p.answer] : null,
       n: c.p ? c.p.choices.length : 0, steps: c.pv ? c.pv.steps.map((s) => ({ answer: s.answer, n: s.options.length })) : null };
   });
   if (!q) throw new Error('no current question');
@@ -136,12 +144,25 @@ async function answerOne(f, wrong) {
     }
   }
   await f.waitForSelector('#prnext', { state: 'visible' });
-  return { topic: q.topic, kind: q.kind, ok: wrong ? 0 : 1 };
+  return { topic: q.topic, concept: q.concept, tag: q.tag, kind: q.kind, ok: wrong ? 0 : 1 };
 }
 async function answerMany(f, count, pattern) {
   const out = [];
   for (let i = 0; i < count; i++) { out.push(await answerOne(f, pattern(i))); await f.click('#prnext'); }
   return out;
+}
+// The mastery screen's chip and stat for answers oks (1/0, oldest first),
+// worked out here independently: newest counts 1, each older 0.85x.
+function expectRow(oks) {
+  if (!oks.length) return ['Not started', 'No answers yet'];
+  let num = 0, den = 0, w = 1, streak = 0;
+  for (let i = oks.length - 1; i >= 0; i--) { num += w * oks[i]; den += w; w *= 0.85; }
+  for (let i = oks.length - 1; i >= 0 && oks[i]; i--) streak++;
+  const pct = Math.round(100 * num / den);
+  const band = pct < 70 ? 'Weak' : (pct > 85 && streak >= 3 ? 'Mastered' : 'Shaky');
+  let stat = pct + '% · ' + oks.length + (oks.length === 1 ? ' try' : ' tries');
+  if (pct > 85 && streak < 3) stat += ' · get ' + (3 - streak) + ' more right in a row';
+  return [band, stat];
 }
 const queueLen = (f) => f.evaluate(() => JSON.parse(localStorage.getItem('gs_aq') || '[]').length);
 
@@ -185,8 +206,11 @@ const queueLen = (f) => f.evaluate(() => JSON.parse(localStorage.getItem('gs_aq'
       await waitFor(() => attemptRows(st).length >= expected.length, 50000);
       const rows = attemptRows(st);
       eq(rows.length, expected.length, 'one row per answered question');
-      eq(rows.map((r) => [r[0], r[3], r[4], r[5], r[6]]), expected.map((e) => ['Tess Q.', e.topic, e.topic, e.kind, e.ok]),
+      eq(rows.map((r) => [r[0], r[3], r[4], r[5], r[6]]), expected.map((e) => ['Tess Q.', e.topic, e.concept, e.kind, e.ok]),
         'rows match the answers in order (name, topic, concept, kind, correct)');
+      check(expected.some((e) => e.concept === 'vocab') && expected.some((e) => e.topic === 'triangle-angle-sum' && !['vocab', 'triangle-angle-sum'].includes(e.concept))
+        && expected.some((e) => e.concept === 'proofs-intro'), 'concepts logged: flashcards as vocab, tagged topics by concept, untagged by topic');
+      check(expected.every((e) => !/ · /.test(e.tag)), 'no adaptive concept labels for other students');
       check(new Set(rows.map((r) => r[7])).size === rows.length, 'no duplicate attempt ids');
       check(rows.every((r, i) => typeof r[1] === 'number' && (i === 0 || r[1] >= rows[i - 1][1])), 'timestamps are numbers, in order');
       const sends = st.calls.filter((c) => c.action === 'logAttempts');
@@ -232,7 +256,7 @@ const queueLen = (f) => f.evaluate(() => JSON.parse(localStorage.getItem('gs_aq'
       await page.evaluate(() => flushAttempts(false));
       await waitFor(() => attemptRows(st).length === n0 + 1, 5000);
       const tr = attemptRows(st).slice(-1)[0] || [];
-      eq([tr[3], tr[5], tr[6]], ['triangle-angle-sum', kind, 1], 'recap "Try one" logged');
+      eq([tr[3], tr[4], tr[5], tr[6]], ['triangle-angle-sum', await page.evaluate(() => TRY.p.concept), kind, 1], 'recap "Try one" logged, with its concept');
       allErrors.push(...st.errors);
       check(st.blocked.length === 0, `no unexpected network requests (${st.blocked.slice(0, 3).join(', ')})`);
       await ctx.close();
@@ -351,48 +375,142 @@ const queueLen = (f) => f.evaluate(() => JSON.parse(localStorage.getItem('gs_aq'
       check(!(await page.isVisible('#masterycard')), 'signed out: no My Mastery card');
       await signUp(page, 'oliver', 'H');
       check(await page.isVisible('#masterycard'), 'oliver H. sees My Mastery on the home screen');
+      check(!(await page.$('#signinwrap')), 'the sign-up button goes away once signed up');
       const endSession = () => page.locator('#s-practice button', { hasText: 'End session' }).click();
       await startPractice(page, ['classifying-triangles']);
-      await answerMany(page, 6, () => false);   // all right
+      const answered = await answerMany(page, 6, () => false);   // all right
       await endSession();
       await startPractice(page, ['triangle-angle-sum']);
-      await answerMany(page, 5, () => true);    // all wrong
+      answered.push(...await answerMany(page, 5, () => true));   // all wrong
       await endSession();
       await page.evaluate(() => nav(''));
       await page.click('#masterycard');
       await page.waitForSelector('#masteryrows .mrow');
       const readView = () => page.$$eval('#masteryrows .mrow', (rs) => rs.map((r) =>
-        [r.getAttribute('data-concept'), r.querySelector('.mchip').textContent, r.querySelector('.mstat').textContent]));
+        [r.getAttribute('data-topic') + '/' + r.getAttribute('data-concept'), r.querySelector('.mchip').textContent, r.querySelector('.mstat').textContent]));
       eq(await page.textContent('#masterytitle'), 'My Mastery: Unit 4', 'title names the current unit');
-      // every current-unit topic gets a row, in pool order; untouched ones say Not started
-      const known = {
-        'classifying-triangles': ['Mastered', '100% · 6 tries'],
-        'triangle-angle-sum': ['Weak', '0% · 5 tries'],
-      };
+      // every declared concept of every current-unit topic gets a row, in
+      // order; untouched ones say Not started
       const pool = await page.evaluate(() => currentPool());
+      const declared = await page.evaluate(() => declaredMap(currentPool()));
       check(pool.includes('classifying-triangles') && pool.includes('triangle-angle-sum'), 'Unit 4 pool has both practiced topics');
-      eq(await readView(), pool.map((id) => [id].concat(known[id] || ['Not started', 'No answers yet'])),
-        'one row per Unit 4 concept with the right band');
-      eq(await page.$eval('.m-mastered .mfill', (e) => e.style.width), '100%', 'bar fill matches the percent');
+      check(pool.every((id) => declared[id].length >= 3), 'every Unit 4 topic has concepts');
+      const want = (oks) => expectRow(oks);
+      const byKey = (list) => { const m = {}; list.forEach((a) => { const k = a.topic + '/' + a.concept; (m[k] = m[k] || []).push(a.ok); }); return m; };
+      let got = byKey(answered);
+      const expectedView = () => [].concat(...pool.map((id) => declared[id].map((c) => [id + '/' + c].concat(want(got[id + '/' + c] || []))))) ;
+      eq(await readView(), expectedView(), 'one row per Unit 4 concept, in declared order, with the right band');
+      eq(await page.$$eval('#masteryrows .mtopic', (hs) => hs.map((h) => h.textContent)),
+        await page.evaluate(() => currentPool().map((id) => TOPICS[id].name)), 'a heading for each topic');
+      check(await page.$$eval('#masteryrows .mrow .mname', (ns) => ns.some((n) => n.textContent === 'Vocabulary')), 'flashcards show as a Vocabulary row');
+      const anyMastered = await page.$('.m-mastered .mfill');
+      if (anyMastered) eq(await anyMastered.evaluate((e) => e.style.width), '100%', 'bar fill matches the percent');
+      check(await page.isVisible('#weakbtn'), 'weak concepts -> "Practice my weak spots" button');
 
       // An answer the server hasn't got yet still counts, and isn't
       // double-counted once it lands.
       st.failLogAttempts = true;
       await startPractice(page, ['classifying-triangles']);
-      await answerMany(page, 1, () => true);    // one wrong
+      answered.push(...await answerMany(page, 1, () => true));    // one wrong
+      const lastKey = answered[answered.length - 1].topic + '/' + answered[answered.length - 1].concept;
+      got = byKey(answered);
       await page.evaluate(() => nav('mastery'));
-      await page.waitForFunction(() => /7 tries/.test(document.getElementById('masteryrows').textContent));
+      const triesNow = got[lastKey].length;
+      await page.waitForFunction(([k, n]) => [...document.querySelectorAll('#masteryrows .mrow')].some((r) =>
+        r.getAttribute('data-topic') + '/' + r.getAttribute('data-concept') === k && r.querySelector('.mstat').textContent.includes(n + (n === 1 ? ' try' : ' tries'))), [lastKey, triesNow]);
       eq(await queueLen(page), 1, 'that answer is still only on this device');
-      eq((await readView())[0], ['classifying-triangles', 'Shaky', '78% · 7 tries'], 'queued answer counted (6 right then 1 wrong = 78%)');
+      eq(await readView(), expectedView(), 'queued answer counted');
       st.failLogAttempts = false;
       await page.click('#s-mastery button:has-text("Refresh")');
       await page.waitForFunction(() => JSON.parse(localStorage.getItem('gs_aq') || '[]').length === 0);
       await sleep(500);
-      eq((await readView())[0], ['classifying-triangles', 'Shaky', '78% · 7 tries'], 'after it uploads: same numbers, no double count');
+      eq(await readView(), expectedView(), 'after it uploads: same numbers, no double count');
       eq(attemptRows(st).filter((r) => r[3] === 'classifying-triangles').length, 7, 'server has all 7');
       await page.click('#s-mastery .backbtn');
       await page.waitForSelector('#s-home.on');
       allErrors.push(...st.errors);
+      await ctx.close();
+    }
+    // ---- 9. adaptive practice ----
+    {
+      const { ctx, page, st } = await harness(browser, { html: HTML });
+      await page.goto(APP);
+      // other students: the usual random mix, no adaptive line
+      await signUp(page, 'Tess', 'Q');
+      await page.evaluate(() => startPractice(currentPool(), 'Current Unit'));
+      await page.waitForSelector('#s-practice.on');
+      await sleep(400);
+      eq(await page.evaluate(() => ADAPT), null, 'other students: no adaptive state');
+      check(!(await page.isVisible('#pradapt')), 'other students: no adaptive line');
+      check(!/ · /.test(await page.textContent('#ptag')), 'other students: plain topic tag');
+      await ctx.close();
+    }
+    {
+      const { ctx, page, st } = await harness(browser, { html: HTML });
+      await page.goto(APP);
+      await signUp(page, 'oliver', 'H');
+      const token = await page.evaluate(() => ME.token);
+      const declared = await page.evaluate(() => declaredMap(currentPool()));
+      const WEAK = 'triangle-angle-sum/exterior-angle';
+      check(declared['triangle-angle-sum'].includes('exterior-angle'), 'triangle-angle-sum declares exterior-angle');
+      // history: the weak concept missed 6 times, every other concept right 4 times
+      const seed = [];
+      let n = 0;
+      for (const topic of Object.keys(declared)) for (const concept of declared[topic]) {
+        const key = topic + '/' + concept, k = key === WEAK ? 6 : 4;
+        for (let i = 0; i < k; i++) seed.push([`seed${n}x`, topic, concept, concept === 'vocab' ? 'flash' : 'mc', key === WEAK ? 0 : 1, Date.now() - 3600e3 + (n++) * 1000].join(','));
+      }
+      for (let i = 0; i < seed.length; i += 40) {
+        const r = st.be.get({ action: 'logAttempts', token, a: seed.slice(i, i + 40).join(';') });
+        check(r.ok !== false, 'seeded history stored');
+      }
+      eq(attemptRows(st).length, seed.length, `${seed.length} history rows on the server`);
+
+      await page.evaluate(() => startPractice(currentPool(), 'Current Unit'));
+      await page.waitForSelector('#pradapt', { state: 'visible', timeout: 10000 });
+      eq(await page.evaluate(() => ADAPT.rows.length), seed.length, 'session loaded the history');
+      const targets = Object.values(declared).reduce((a, l) => a + l.length, 0);
+      // 4000 picks: the weak concept should get 5/(5 + mastered count)
+      const share = await page.evaluate((W) => {
+        let hit = 0; for (let i = 0; i < 4000; i++) { const a = adaptAim(); if (a.topic + '/' + a.concept === W) hit++; }
+        return hit / 4000;
+      }, WEAK);
+      const wantShare = 5 / (5 + targets - 1);
+      check(Math.abs(share - wantShare) < 0.04, `weak concept comes up ${(share * 100).toFixed(1)}% of the time (want ${(wantShare * 100).toFixed(1)}%, uniform would be ${(100 / targets).toFixed(1)}%)`);
+      // real questions through the UI: miss the weak concept, get the rest right
+      const served = [];
+      for (let i = 0; i < 24; i++) {
+        const q = await page.evaluate(() => { const c = PR.current; return { topic: c.topic, concept: c.kind === 'flash' ? 'vocab' : (c.p || c.pv || {}).concept || c.topic }; });
+        served.push(await answerOne(page, q.topic + '/' + q.concept === WEAK));
+        await page.click('#prnext');
+      }
+      check(served.every((s) => declared[s.topic].includes(s.concept)), 'every question is from a declared concept');
+      const labels = await page.evaluate((sv) => sv.map((s) => TOPICS[s.topic].tag + ' · ' + conceptLabel(s.topic, s.concept)), served);
+      // the first question was picked before the history arrived (the usual mix, plain tag)
+      eq(served.slice(1).map((s) => s.tag), labels.slice(1), 'each question is from the concept its tag line names');
+      check(served[0].tag === labels[0] || served[0].tag === 'TRIANGLE', 'first question: aimed, or the usual mix with a plain tag');
+      check(served.some((s) => s.topic + '/' + s.concept === WEAK), 'the weak concept came up');
+      console.log(`  info: weak concept was ${served.filter((s) => s.topic + '/' + s.concept === WEAK).length} of ${served.length} questions`);
+      eq(await page.evaluate(() => ADAPT.rows.length), seed.length + served.length, 'session answers feed the session');
+      await page.evaluate(() => flushAttempts(false));
+      await page.waitForFunction(() => JSON.parse(localStorage.getItem('gs_aq') || '[]').length === 0, null, { timeout: 10000 });
+      eq(await page.evaluate(() => ADAPT.rows.length), seed.length + served.length, 'no double count once they upload');
+      eq(attemptRows(st).slice(seed.length).map((r) => [r[3], r[4], r[6]]), served.map((s) => [s.topic, s.concept, s.ok]),
+        'server rows carry each question\'s concept');
+      await page.locator('#s-practice button', { hasText: 'End session' }).click();
+
+      // weak spots: only the weak concept now
+      await page.evaluate(() => nav('mastery'));
+      await page.waitForSelector('#weakbtn', { timeout: 10000 });
+      eq(await page.textContent('.mfocus'), 'Only your 1 weak concept, weakest most often.', 'weak-spots line counts the concepts');
+      await page.click('#weakbtn');
+      await page.waitForSelector('#s-practice.on');
+      eq(await page.textContent('#prtitle'), 'Weak Spots', 'weak-spots session title');
+      const focus = [];
+      for (let i = 0; i < 8; i++) { focus.push(await answerOne(page, false)); await page.click('#prnext'); }
+      eq(focus.map((s) => s.topic + '/' + s.concept), focus.map(() => WEAK), 'weak-spots session asks only for the weak concept');
+      allErrors.push(...st.errors);
+      check(st.blocked.length === 0, `no unexpected network requests (${st.blocked.slice(0, 3).join(', ')})`);
       await ctx.close();
     }
   } catch (e) {

@@ -52,6 +52,8 @@ check(/__MASTERY_START__[\s\S]*function masteryOf\([\s\S]*__MASTERY_END__/.test(
 check(/id="masterycard"[^>]*style="display:none"/.test(html), 'My Mastery card starts hidden');
 check(/case 'mastery': if\(masteryAllowed\(\)\)\{openMastery\(\);\}else\{replaceNav\(''\);\}/.test(html), '#/mastery is gated by masteryAllowed()');
 check(/var MASTERY_PREVIEW=\[[^\]]*\];/.test(html), 'preview account list present');
+check(/function adaptStart\(\)\{[^}]*?if\(!masteryAllowed\(\)\)return;/.test(html), 'adaptive practice is gated by masteryAllowed()');
+check(/function startPractice\([^)]*\)\{[\s\S]*?adaptStart\(\);\s*nextQ\(\);/.test(html), 'every practice session starts the adaptive loader before the first question');
 
 // ---- no history.back() calls (comments mentioning it are fine) ----
 const code = (s) => s.split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n');

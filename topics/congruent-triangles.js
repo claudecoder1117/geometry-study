@@ -13,6 +13,13 @@ registerTopic({
   units: ['4'],
   added: '2026-12-09',
   assignments: ['congruent-figures-ws'],
+  // what each question practices (q.concept); the mastery view and
+  // adaptive practice track these separately
+  concepts: {
+    'corresponding-parts': 'Corresponding parts',
+    'congruence-postulates': 'Which postulate proves it',
+    'congruent-measures': 'Finding measures and x'
+  },
   vocab: [
     { f: 'Congruent figures', b: 'Figures with exactly the same size and the same shape. One can be moved (slid, flipped, or turned) to fit exactly on top of the other.' },
     { f: 'Corresponding parts', b: 'The matching sides and angles of two congruent figures — the parts that land on each other when one figure is placed on top of the other. In a congruence statement, the order of the letters tells you which parts match.' },
@@ -112,6 +119,7 @@ registerTopic({
         { t: `Side ${asked} is made of the ${sideIdx === 0 ? 'first and second' : sideIdx === 1 ? 'second and third' : 'third and first'} letters, so it matches side ${ans}.` },
         { t: `Side ${ans} corresponds to side ${asked}.` }
       ];
+      q.concept = 'corresponding-parts';
       return q;
     }
 
@@ -132,6 +140,7 @@ registerTopic({
         { t: `∠${asked} is at the ${angIdx === 0 ? 'first' : angIdx === 1 ? 'second' : 'third'} position, so it matches ∠${angs2[angIdx]}.` },
         { t: `∠${angs2[angIdx]} corresponds to ∠${asked}.` }
       ];
+      q.concept = 'corresponding-parts';
       return q;
     }
 
@@ -156,6 +165,7 @@ registerTopic({
         { t: `So Δ${tri1} ≅ Δ${f}${d}${e}.`, why: 'Corresponding parts match by vertex order' },
         { t: `The correct congruence statement is ${ans}.` }
       ];
+      q.concept = 'corresponding-parts';
       return q;
     }
 
@@ -206,6 +216,7 @@ registerTopic({
         { t: cs.whyLine, why: cs.reason },
         { t: `The triangles are congruent by ${cs.post}.` }
       ];
+      q.concept = 'congruence-postulates';
       return q;
     }
 
@@ -221,6 +232,7 @@ registerTopic({
         { t: `Two sides and a non-included angle is SSA, and SSA does not prove triangles congruent.` },
         { t: `So the answer is: ${ans}.` }
       ];
+      q.concept = 'congruence-postulates';
       return q;
     }
 
@@ -244,6 +256,7 @@ registerTopic({
         { t: `By CPCTC, ∠${f} has the same measure as ∠${c}.`, why: 'CPCTC' },
         { t: `∠${f} measures ${C}°.` }
       ];
+      q.concept = 'congruent-measures';
       return q;
     }
 
@@ -272,6 +285,7 @@ registerTopic({
         { t: `x = ${x}`, op: 'solve for x' },
         { t: `Check: ${fam.expr} with x = ${x} is ${fam.val}. x = ${x}` }
       ];
+      q.concept = 'congruent-measures';
       return q;
     }
 
@@ -291,6 +305,7 @@ registerTopic({
       { t: `Vertex ${asked} is at the ${vIdx === 0 ? 'first' : vIdx === 1 ? 'second' : 'third'} position, so it matches vertex ${ans}.` },
       { t: `Vertex ${ans} corresponds to vertex ${asked}.` }
     ];
+    q.concept = 'corresponding-parts';
     return q;
   }
 });
