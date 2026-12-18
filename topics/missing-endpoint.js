@@ -6,6 +6,11 @@ registerTopic({
   units: ['1B'],
   added: '2026-10-07',
   assignments: ['midpoint-distance-hw', 'unit-1b-review-packet'],
+  vocab: [
+    { f: 'Midpoint formula', b: '((x₁+x₂)/2, (y₁+y₂)/2) — average the x-coordinates and average the y-coordinates.' },
+    { f: 'Endpoint', b: 'One of the two points at the ends of a segment. Given a midpoint and one endpoint, the other endpoint is found by doubling the midpoint and subtracting the known endpoint.' },
+    { f: 'Midpoint', b: 'The point exactly halfway between a segment\'s endpoints, splitting it into two congruent parts.' }
+  ],
   recap: {
     title: 'Finding a Missing Endpoint',
     intro: 'If you know the midpoint M and one endpoint R, you can find the other endpoint S. The midpoint is the average, so reverse it by doubling.',
