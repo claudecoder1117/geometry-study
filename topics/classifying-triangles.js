@@ -12,13 +12,6 @@ registerTopic({
   units: ['4'],
   added: '2026-11-24',
   assignments: ['triangles-packet-pp-1-2'],
-  // what each question practices (q.concept); the mastery view and
-  // adaptive practice track these separately
-  concepts: {
-    'by-sides': 'Naming by sides',
-    'by-angles': 'Naming by angles',
-    'best-description': 'Sides and angles together'
-  },
   vocab: [
     { f: 'Scalene triangle', b: 'A triangle with all three sides different lengths. No two sides match, and no two angles match either.' },
     { f: 'Isosceles triangle', b: 'A triangle with exactly two sides of equal length. The angles opposite those two equal sides are equal too — those are the base angles.' },
@@ -129,7 +122,6 @@ registerTopic({
         { t: `The other choices all have three different side lengths, so they are scalene.` },
         { t: `The isosceles triangle has sides ${correct} — two sides are equal.` }
       ];
-      q.concept = 'by-sides';
       return q;
     }
 
@@ -152,7 +144,6 @@ registerTopic({
         { t: `The other choices each have two sides of equal length, so they are isosceles.` },
         { t: `The scalene triangle has sides ${correct} — all three lengths are different.` }
       ];
-      q.concept = 'by-sides';
       return q;
     }
 
@@ -175,7 +166,6 @@ registerTopic({
         { t: `The other choices each have exactly two sides of equal length, so they are isosceles, not equilateral.` },
         { t: `The equilateral triangle has sides ${correct} — all three are equal.` }
       ];
-      q.concept = 'by-sides';
       return q;
     }
 
@@ -185,8 +175,16 @@ registerTopic({
       const makers = { Right: rightAngles, Obtuse: obtuseAngles, Acute: acuteAngles, Equiangular: equiAngles };
       const t = makers[sub]();
       const correct = fmtAngles(t[0], t[1], t[2]);
-      const ds = ['Right', 'Obtuse', 'Acute', 'Equiangular'].filter((x) => x !== sub)
-        .map((x) => { const u = makers[x](); return fmtAngles(u[0], u[1], u[2]); });
+      let ds;
+      if (sub === 'Acute') {
+        // 60/60/60 is also acute, so Equiangular cannot be a distractor here.
+        const r = rightAngles(); const o1 = obtuseAngles();
+        let o2; do { o2 = obtuseAngles(); } while (fmtAngles(o2[0], o2[1], o2[2]) === fmtAngles(o1[0], o1[1], o1[2]));
+        ds = [fmtAngles(r[0], r[1], r[2]), fmtAngles(o1[0], o1[1], o1[2]), fmtAngles(o2[0], o2[1], o2[2])];
+      } else {
+        ds = ['Right', 'Obtuse', 'Acute', 'Equiangular'].filter((x) => x !== sub)
+          .map((x) => { const u = makers[x](); return fmtAngles(u[0], u[1], u[2]); });
+      }
       const q = mkQ('TRIANGLE',
         `Which of these triangles is ${sub === 'Right' ? 'a' : 'an'} ${sub.toLowerCase()} triangle? The angle measures are given in degrees.`,
         correct, ds);
@@ -199,7 +197,6 @@ registerTopic({
         { t: `Check each choice against that rule.` },
         { t: `The ${sub.toLowerCase()} triangle has angles ${correct}.` }
       ];
-      q.concept = 'by-angles';
       return q;
     }
 
@@ -219,7 +216,6 @@ registerTopic({
         { t: `The angles are ${fmtAngles(t[0], t[1], t[2])}. ${how}`, why: `${sub} triangle: ${how}` },
         { t: `The triangle is ${sub === 'Right' ? 'a' : 'an'} ${sub.toLowerCase()} triangle.` }
       ];
-      q.concept = 'by-angles';
       return q;
     }
 
@@ -244,7 +240,6 @@ registerTopic({
       { t: 'The best description combines the side name and the angle name.', why: 'Best description = side type + angle type' },
       { t: `Best description: ${entry.ans}` }
     ];
-    q.concept = 'best-description';
     return q;
   }
 });
