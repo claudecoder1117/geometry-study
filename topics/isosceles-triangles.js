@@ -14,15 +14,8 @@ registerTopic({
   units: ['4'],
   added: '2026-12-03',
   assignments: ['pp-4-5-hw', 'big-triangle-puzzle'],
-  // what each question practices (q.concept); the mastery view and
-  // adaptive practice track these separately
-  concepts: {
-    'base-angles': 'Base and vertex angles',
-    'isosceles-exterior': 'Exterior angles',
-    'isosceles-algebra': 'Solving for x'
-  },
   vocab: [
-    { f: 'Isosceles triangle', b: 'A triangle with at least two sides the same length. The angles opposite those equal sides are equal too.' },
+    { f: 'Isosceles triangle', b: 'A triangle with exactly two sides the same length. The angles opposite those equal sides are equal too. (Three equal sides is equilateral — its own category.)' },
     { f: 'Legs of an isosceles triangle', b: 'The two sides of an isosceles triangle that are the same length. The angles opposite the legs are the base angles.' },
     { f: 'Base of an isosceles triangle', b: 'The side of an isosceles triangle that is not one of the two equal legs. The base angles sit at the ends of the base.' },
     { f: 'Base angles', b: 'The two angles of an isosceles triangle that sit opposite the equal sides. They are always equal to each other.' },
@@ -64,7 +57,7 @@ registerTopic({
       },
       {
         h: 'Equilateral triangles: every angle is 60°',
-        body: 'All three sides are equal, so all three angles are equal too — and since they add to 180°, each one is 60°. If an angle is written in terms of x, set that expression equal to 60° and solve. An equilateral triangle is also isosceles (it has at least two equal sides), so anything true for isosceles triangles is true for it.',
+        body: 'All three sides are equal, so all three angles are equal too — and since they add to 180°, each one is 60°. If an angle is written in terms of x, set that expression equal to 60° and solve. In this class, equilateral is its own category, separate from isosceles — but the equal-sides-equal-angles logic still holds: every side matches, so every angle matches.',
         ex: [
           'Each angle measures 3x°: 3x = 60, so x = 20.',
           'Each angle measures (2x + 10)°: 2x + 10 = 60, so x = 25.',
@@ -109,7 +102,6 @@ registerTopic({
         { t: `Each base angle = ${180 - vertex}° ÷ 2 = ${base}°`, op: 'divide by 2' },
         { t: `Each base angle measures ${base}°` }
       ];
-      q.concept = 'base-angles';
       return q;
     }
 
@@ -128,7 +120,6 @@ registerTopic({
         { t: `Vertex = 180° − ${2 * base}° = ${vertex}°`, op: 'subtract the two base angles from 180°' },
         { t: `The vertex angle measures ${vertex}°` }
       ];
-      q.concept = 'base-angles';
       return q;
     }
 
@@ -148,7 +139,6 @@ registerTopic({
         { t: `The vertex angle = 180° − ${base}° − ${base}° = ${vertex}°`, op: 'subtract the two base angles from 180°' },
         { t: `The vertex angle measures ${vertex}°` }
       ];
-      q.concept = 'isosceles-exterior';
       return q;
     }
 
@@ -168,7 +158,6 @@ registerTopic({
         { t: `Check: each base angle is ${e}° ÷ 2 = ${base}°, and ${vertex}° + ${base}° + ${base}° = 180°.`, why: 'Triangle Angle-Sum Theorem' },
         { t: `The vertex angle measures ${vertex}°` }
       ];
-      q.concept = 'isosceles-exterior';
       return q;
     }
 
@@ -195,7 +184,6 @@ registerTopic({
         { t: `x = ${x}`, op: 'solve for x' },
         { t: `Check: the exterior angle is ${extVal}° and the remote angles are ${fam.r1C * x}° and ${r2Val}°, which add to ${extVal}°. x = ${x}` }
       ];
-      q.concept = 'isosceles-algebra';
       return q;
     }
 
@@ -220,7 +208,6 @@ registerTopic({
         { t: `x = ${x}`, op: 'solve for x' },
         { t: `Check: each angle is ${fam.expr} with x = ${x}, which is 60°. x = ${x}` }
       ];
-      q.concept = 'isosceles-algebra';
       return q;
     }
 
@@ -246,7 +233,6 @@ registerTopic({
         { t: `The possible measures for another angle are ${possibleList.map((n) => n + '°').join(', ')}.`, op: 'collect the possible measures' },
         { t: `${notPossible}° appears in neither case, so ${notPossible}° cannot be another angle of the triangle.` }
       ];
-      q.concept = 'base-angles';
       return q;
     }
 
@@ -273,7 +259,6 @@ registerTopic({
         { t: `x = ${x}`, op: 'solve for x' },
         { t: `Check: each base angle is ${base}°, and the vertex angle is 180° − 2 × ${base}° = ${180 - 2 * base}°. x = ${x}` }
       ];
-      q.concept = 'isosceles-algebra';
       return q;
     }
 
@@ -295,7 +280,6 @@ registerTopic({
       { t: `Third = 360° − ${e1 + e2}° = ${e3}°`, op: 'subtract from 360°' },
       { t: `The exterior angle at the third vertex measures ${e3}°` }
     ];
-    q.concept = 'isosceles-exterior';
     return q;
   }
 });
