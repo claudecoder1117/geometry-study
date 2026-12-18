@@ -49,7 +49,7 @@ registerTopic({
     { f: 'Average', b: 'Add the values and divide by how many there are. A midpoint is just the average of the endpoints, coordinate by coordinate.' }
   ],
   generate: function(){
-    const x1=R(-10,10),y1=R(-10,10),x2=R(-10,10),y2=R(-10,10);
+    const x1=R(-10,10),y1=R(-10,10);let x2,y2;do{x2=R(-10,10);y2=R(-10,10);}while(x2===x1&&y2===y1);
     const mx=(x1+x2)/2,my=(y1+y2)/2;
     const q=mkQ('MIDPOINT',`Find the midpoint of the segment with endpoints ${PT(x1,y1)} and ${PT(x2,y2)}.`,PT(mx,my),
       [PT(x1+x2,y1+y2),PT((x1-x2)/2,(y1-y2)/2),PT(mx+1,my),PT(mx,my-1),PT(-mx,my),PT(mx+2,my+2)]);
