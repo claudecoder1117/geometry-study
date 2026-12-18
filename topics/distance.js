@@ -6,6 +6,11 @@ registerTopic({
   units: ['1B'],
   added: '2026-10-07',
   assignments: ['midpoint-distance-hw', 'unit-1b-review-packet'],
+  vocab: [
+    { f: 'Distance formula', b: 'd = √((x₂−x₁)² + (y₂−y₁)²) — the Pythagorean theorem applied to the horizontal and vertical gaps between two points.' },
+    { f: 'Pythagorean theorem', b: 'In a right triangle, a² + b² = c², where c is the hypotenuse. The distance formula is this theorem in coordinates.' },
+    { f: 'Hypotenuse', b: 'The side opposite the right angle in a right triangle — the longest side. The segment between two points is the hypotenuse of the gap triangle.' }
+  ],
   recap: {
     title: 'Distance Formula',
     intro: 'The distance between two points is the length of the segment joining them. The formula comes straight from the Pythagorean theorem.',
