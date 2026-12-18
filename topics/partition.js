@@ -6,6 +6,11 @@ registerTopic({
   units: ['1B'],
   added: '2026-10-07',
   assignments: ['partitioning-hw', 'unit-1b-review-packet'],
+  vocab: [
+    { f: 'Partition a segment', b: 'To divide a segment into parts in a given ratio, like 2:3 — the point sits 2 of the 5 total parts from the first endpoint.' },
+    { f: 'Directed segment', b: 'A segment with a direction, from A to B. Partitioning AB in ratio a:b is measured starting at A.' },
+    { f: 'Ratio a:b', b: 'AP:PB = a:b means P is a/(a+b) of the way from A to B. Add the parts first to get the total.' }
+  ],
   recap: {
     title: 'Partitioning a Segment',
     intro: 'A point can divide a segment in a ratio like 2:3. "AP:PB = 2:3" means the segment is cut into 2+3 = 5 equal parts, and P sits 2 parts from A.',
