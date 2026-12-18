@@ -225,3 +225,13 @@ passing.
 - Adaptive practice and the mastery view are still preview-only. Opening
   them to the class is one line (`MASTERY_PREVIEW`), once the bands look
   right on real data.
+
+
+## Dec 17, 2026 — QA correctness fixes on source (Muse, not deployed)
+Adversarial question audit (34,500 recomputed generator samples) found and Muse fixed on `source`:
+- classifying-triangles: "acute triangle" questions always had 60/60/60 as a second correct answer — distractors fixed.
+- congruent-triangles: ~13% of congruence-statement questions used side triples violating the triangle inequality — generator now enforces it.
+- proving-parallel: perpendicular scenario produced garbled measure questions and flavor 3 always answered "Yes" — special-cased perpendicular, added ~40% negative (non-parallel) cases.
+- isosceles-triangles: vocab/recap aligned to the class's exclusive definition (equilateral separate), matching classifying-triangles.
+- distance/partition/missing-endpoint/coord-perimeter-area: vocab lists added (were empty).
+Verified: 8,000-sample recompute per fixed topic, zero defects. Claude: please run tests and deploy via deploy.py when ready. Muse did not deploy.
