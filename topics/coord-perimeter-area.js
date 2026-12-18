@@ -10,6 +10,11 @@ registerTopic({
   units: ['1B'],
   added: '2026-10-13',
   assignments: ['coord-perimeter-area-hw', 'unit-1b-review-packet'],
+  vocab: [
+    { f: 'Perimeter', b: 'The total distance around a figure — add every side length. On a coordinate plane, find each side with the distance formula.' },
+    { f: 'Area', b: 'The amount of surface inside a figure, in square units. For coordinate polygons, split into rectangles/triangles or use the shoelace method.' },
+    { f: 'Shoelace method', b: 'A coordinate area shortcut: list vertices in order, multiply diagonally, subtract, take half the absolute value.' }
+  ],
   recap: {
     title: 'Perimeter & Area on the Coordinate Plane',
     intro: 'On the coordinate plane, side lengths of axis-aligned rectangles and right triangles are just horizontal and vertical gaps — subtract the coordinates.',
