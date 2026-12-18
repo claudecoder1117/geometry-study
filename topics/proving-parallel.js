@@ -137,23 +137,48 @@ registerTopic({
 
     if (v === 2) {
       // ---- flavor 3: decide from angle measures ----
-      const m = sc.fact === 'supplementary' ? R(50, 130) : R(40, 140);
-      const n = sc.fact === 'supplementary' ? 180 - m : m;
-      const givenText = sc.fact === 'supplementary'
-        ? `∠${a1} and ∠${a2} are ${sc.rel} formed by lines l and m cut by transversal t. m∠${a1} = ${m}° and m∠${a2} = ${n}°.`
-        : `∠${a1} and ∠${a2} are ${sc.rel} formed by lines l and m cut by transversal t. m∠${a1} = ${m}° and m∠${a2} = ${n}°.`;
-      const ans = 'Yes, lines l and m are parallel';
+      if (sc.fact === 'perpendicular') {
+        const givenText = 'Line l is perpendicular to transversal t, and line m is also perpendicular to transversal t.';
+        const ans = 'Yes, lines l and m are parallel';
+        const q = mkQ('PROOF',
+          `${givenText} Are lines l and m parallel?`,
+          ans,
+          ['No, lines l and m are not parallel', 'Cannot tell from the information given', 'Lines l and m are perpendicular']);
+        q.work = [
+          { t: givenText },
+          { t: 'Both lines are perpendicular to the same line t.', op: 'identify the setup' },
+          { t: 'Two lines perpendicular to the same line are parallel to each other.', why: sc.reason },
+          { t: ans }
+        ];
+        return q;
+      }
+      const neg = Math.random() < 0.4;
+      let m, n;
+      if (sc.fact === 'supplementary') {
+        m = R(50, 130);
+        n = neg ? 180 - m + pick([-25, -15, 15, 25]) : 180 - m;
+        if (n < 20 || n > 160) n = 180 - m + (m > 90 ? -20 : 20);
+      } else {
+        m = R(40, 140);
+        n = neg ? m + pick([-25, -15, 15, 25]) : m;
+        if (n < 20 || n > 160) n = m + (m > 90 ? -20 : 20);
+      }
+      const givenText = `∠${a1} and ∠${a2} are ${sc.rel} formed by lines l and m cut by transversal t. m∠${a1} = ${m}° and m∠${a2} = ${n}°.`;
+      const ans = neg ? 'No, lines l and m are not parallel' : 'Yes, lines l and m are parallel';
       const q = mkQ('PROOF',
         `${givenText} Are lines l and m parallel?`,
         ans,
-        ['No, lines l and m are not parallel', 'Cannot tell from the measures given', 'Lines l and m are perpendicular']);
+        [neg ? 'Yes, lines l and m are parallel' : 'No, lines l and m are not parallel', 'Cannot tell from the measures given', 'Lines l and m are perpendicular']);
       const checkLine = sc.fact === 'supplementary'
-        ? { t: `${m}° + ${n}° = 180°`, op: 'add the measures' }
-        : { t: `${m}° = ${n}°`, op: 'the measures are equal' };
+        ? { t: `${m}° + ${n}° = ${m + n}°`, op: 'add the measures' }
+        : { t: neg ? `${m}° ≠ ${n}°` : `${m}° = ${n}°`, op: 'compare the measures' };
+      const verdict = sc.fact === 'supplementary'
+        ? (neg ? `The angles add to ${m + n}°, not 180°, so they are not supplementary — the test fails.` : 'The angles are supplementary, so the converse applies.')
+        : (neg ? 'The angles are not congruent, so the converse does not apply.' : 'The angles are congruent, so the converse applies.');
       q.work = [
         { t: givenText },
         checkLine,
-        { t: `The angles are ${sc.fact}, so the ${sc.short} applies.`, why: sc.reason },
+        { t: verdict, why: sc.reason },
         { t: ans }
       ];
       return q;
