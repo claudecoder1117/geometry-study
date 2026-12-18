@@ -4,11 +4,7 @@
 // HL) — plus SSA, which does NOT prove congruence. The class moved
 // into this Dec 9 with the "Introduction to Congruent figures"
 // worksheet (due Dec 11); the Unit 4 packet's pp. 7-8 ask for the
-// congruence postulate by name. Dec 15 added pp. 8-9 practice and a
-// quiz on the postulates plus solving triangles, so the generator
-// also asks what part is still missing for a named postulate and
-// solves for x from corresponding angles. Original, procedurally
-// generated.
+// congruence postulate by name. Original, procedurally generated.
 // Unit 4.
 registerTopic({
   id: 'congruent-triangles',
@@ -16,14 +12,7 @@ registerTopic({
   tag: 'TRIANGLE',
   units: ['4'],
   added: '2026-12-09',
-  assignments: ['congruent-figures-ws', 'triangle-packet-pp-8-9'],
-  // what each question practices (q.concept); the mastery view and
-  // adaptive practice track these separately
-  concepts: {
-    'corresponding-parts': 'Corresponding parts',
-    'congruence-postulates': 'Which postulate proves it',
-    'congruent-measures': 'Finding measures and x'
-  },
+  assignments: ['congruent-figures-ws'],
   vocab: [
     { f: 'Congruent figures', b: 'Figures with exactly the same size and the same shape. One can be moved (slid, flipped, or turned) to fit exactly on top of the other.' },
     { f: 'Corresponding parts', b: 'The matching sides and angles of two congruent figures — the parts that land on each other when one figure is placed on top of the other. In a congruence statement, the order of the letters tells you which parts match.' },
@@ -53,8 +42,7 @@ registerTopic({
         ex: [
           'AB ≅ DE, BC ≅ EF, and CA ≅ FD: three pairs of sides, so SSS.',
           'AB ≅ DE, ∠B ≅ ∠E, and BC ≅ EF: the two sides meet at ∠B, so the angle is included — SAS.',
-          '∠A ≅ ∠D, AB ≅ DE, and ∠B ≅ ∠E: the side AB sits between ∠A and ∠B — ASA.',
-          'AB ≅ DE and ∠B ≅ ∠E are marked: for SAS you still need BC ≅ EF, the side on the other side of the included angle.'
+          '∠A ≅ ∠D, AB ≅ DE, and ∠B ≅ ∠E: the side AB sits between ∠A and ∠B — ASA.'
         ]
       },
       {
@@ -77,12 +65,11 @@ registerTopic({
       },
       {
         h: 'CPCTC: once triangles are congruent, use the matching parts',
-        body: 'After a postulate proves two triangles congruent, every corresponding part is congruent — that is CPCTC. It is how you find a missing angle or side: find the angle or side in the other triangle that matches, and it has the same measure. If the matching angle is not given directly, the angle sum (180°) finds it first. Finding every missing side and angle of a triangle this way is solving the triangle.',
+        body: 'After a postulate proves two triangles congruent, every corresponding part is congruent — that is CPCTC. It is how you find a missing angle or side: find the angle or side in the other triangle that matches, and it has the same measure. If the matching angle is not given directly, the angle sum (180°) finds it first.',
         ex: [
           'ΔABC ≅ ΔDEF, ∠A = 50°, ∠B = 60°: ∠C is 180° − 50° − 60° = 70°, so its match ∠F is 70° too.',
           'ΔABC ≅ ΔDEF and AB = 2x + 4 while DE = 14: AB and DE are corresponding sides, so 2x + 4 = 14 and x = 5.',
-          'ΔPQR ≅ ΔSTU and PQ = 8: the side that matches PQ is ST, so ST = 8.',
-          'ΔABC ≅ ΔDEF, ∠A = (3x + 10)° and ∠D = 70°: corresponding angles are congruent, so 3x + 10 = 70 and x = 20.'
+          'ΔPQR ≅ ΔSTU and PQ = 8: the side that matches PQ is ST, so ST = 8.'
         ]
       }
     ]
@@ -97,7 +84,7 @@ registerTopic({
       return out;
     };
     const LETTER_SETS = [['A', 'B', 'C'], ['P', 'Q', 'R'], ['M', 'N', 'O'], ['G', 'H', 'I'], ['X', 'Y', 'Z']];
-    const v = R(0, 9);
+    const v = R(0, 7);
 
     // pick two different letter triples for the two triangles
     const t1 = pick(LETTER_SETS);
@@ -125,7 +112,6 @@ registerTopic({
         { t: `Side ${asked} is made of the ${sideIdx === 0 ? 'first and second' : sideIdx === 1 ? 'second and third' : 'third and first'} letters, so it matches side ${ans}.` },
         { t: `Side ${ans} corresponds to side ${asked}.` }
       ];
-      q.concept = 'corresponding-parts';
       return q;
     }
 
@@ -146,7 +132,6 @@ registerTopic({
         { t: `∠${asked} is at the ${angIdx === 0 ? 'first' : angIdx === 1 ? 'second' : 'third'} position, so it matches ∠${angs2[angIdx]}.` },
         { t: `∠${angs2[angIdx]} corresponds to ∠${asked}.` }
       ];
-      q.concept = 'corresponding-parts';
       return q;
     }
 
@@ -157,7 +142,8 @@ registerTopic({
       let aLen, bLen, cLen;
       do {
         aLen = R(4, 12); bLen = R(4, 12); cLen = R(4, 12);
-      } while (aLen === bLen || bLen === cLen || aLen === cLen);
+      } while (aLen === bLen || bLen === cLen || aLen === cLen
+        || aLen + bLen <= cLen || aLen + cLen <= bLen || bLen + cLen <= aLen);
       const ans = `Δ${tri1} ≅ Δ${f}${d}${e}`;
       const perms = shuffle([d + e + f, d + f + e, e + d + f, e + f + d, f + e + d]);
       const distractors = perms.slice(0, 3).map((p) => `Δ${tri1} ≅ Δ${p}`);
@@ -171,7 +157,6 @@ registerTopic({
         { t: `So Δ${tri1} ≅ Δ${f}${d}${e}.`, why: 'Corresponding parts match by vertex order' },
         { t: `The correct congruence statement is ${ans}.` }
       ];
-      q.concept = 'corresponding-parts';
       return q;
     }
 
@@ -222,7 +207,6 @@ registerTopic({
         { t: cs.whyLine, why: cs.reason },
         { t: `The triangles are congruent by ${cs.post}.` }
       ];
-      q.concept = 'congruence-postulates';
       return q;
     }
 
@@ -238,7 +222,6 @@ registerTopic({
         { t: `Two sides and a non-included angle is SSA, and SSA does not prove triangles congruent.` },
         { t: `So the answer is: ${ans}.` }
       ];
-      q.concept = 'congruence-postulates';
       return q;
     }
 
@@ -262,7 +245,6 @@ registerTopic({
         { t: `By CPCTC, ∠${f} has the same measure as ∠${c}.`, why: 'CPCTC' },
         { t: `∠${f} measures ${C}°.` }
       ];
-      q.concept = 'congruent-measures';
       return q;
     }
 
@@ -291,88 +273,6 @@ registerTopic({
         { t: `x = ${x}`, op: 'solve for x' },
         { t: `Check: ${fam.expr} with x = ${x} is ${fam.val}. x = ${x}` }
       ];
-      q.concept = 'congruent-measures';
-      return q;
-    }
-
-    if (v === 8) {
-      // ---- flavor 9: what additional part completes a named postulate ----
-      const cases = [
-        {
-          given: `${a}${b} \u2245 ${d}${e} and \u2220${b} \u2245 \u2220${e}`,
-          post: 'SAS',
-          ans: `${b}${c} \u2245 ${e}${f}`,
-          pool: [`${c}${a} \u2245 ${f}${d}`, `\u2220${a} \u2245 \u2220${d}`, `\u2220${c} \u2245 \u2220${f}`, `${a}${b} \u2245 ${e}${f}`],
-          whyLine: `SAS needs the two sides that form the included angle \u2220${b}. One of them, ${a}${b}, is already marked; the other is ${b}${c}.`
-        },
-        {
-          given: `${a}${b} \u2245 ${d}${e} and ${b}${c} \u2245 ${e}${f}`,
-          post: 'SAS',
-          ans: `\u2220${b} \u2245 \u2220${e}`,
-          pool: [`\u2220${a} \u2245 \u2220${d}`, `\u2220${c} \u2245 \u2220${f}`, `\u2220${b} \u2245 \u2220${d}`, `${c}${a} \u2245 ${f}${d}`],
-          whyLine: `The two marked sides ${a}${b} and ${b}${c} meet at vertex ${b}, so SAS needs the included angle \u2220${b} (and its match \u2220${e}).`
-        },
-        {
-          given: `\u2220${a} \u2245 \u2220${d} and ${a}${b} \u2245 ${d}${e}`,
-          post: 'ASA',
-          ans: `\u2220${b} \u2245 \u2220${e}`,
-          pool: [`${b}${c} \u2245 ${e}${f}`, `\u2220${c} \u2245 \u2220${f}`, `${c}${a} \u2245 ${f}${d}`, `\u2220${b} \u2245 \u2220${f}`],
-          whyLine: `ASA needs the side ${a}${b} to sit between the two marked angles. \u2220${a} is marked at one end; the angle at the other end is \u2220${b}.`
-        },
-        {
-          given: `${a}${b} \u2245 ${d}${e} and ${c}${a} \u2245 ${f}${d}`,
-          post: 'SSS',
-          ans: `${b}${c} \u2245 ${e}${f}`,
-          pool: [`\u2220${a} \u2245 \u2220${d}`, `\u2220${b} \u2245 \u2220${e}`, `\u2220${c} \u2245 \u2220${f}`, `${a}${b} \u2245 ${e}${f}`],
-          whyLine: `SSS needs all three pairs of sides. ${a}${b} and ${c}${a} are already marked, so the pair still missing is ${b}${c} with ${e}${f}.`
-        }
-      ];
-      const cs = pick(cases);
-      const q = mkQ('TRIANGLE',
-        `In \u0394${tri1} and \u0394${tri2}, ${cs.given}. What additional part is needed to prove the triangles congruent by ${cs.post}?`,
-        cs.ans,
-        pickDistractors(cs.ans, cs.pool));
-      q.work = [
-        { t: cs.whyLine, why: `${cs.post} Postulate` },
-        { t: `The additional part needed is ${cs.ans}.` }
-      ];
-      q.concept = 'congruence-postulates';
-      return q;
-    }
-
-    if (v === 9) {
-      // ---- flavor 10: solve for x from corresponding angles ----
-      const fams = [
-        { expr: '3x + 10', a1: 3, k1: 10, val: 70 },
-        { expr: '2x + 15', a1: 2, k1: 15, val: 65 },
-        { expr: '4x + 20', a1: 4, k1: 20, val: 100 },
-        { expr: '5x + 5', a1: 5, k1: 5, val: 80 },
-        { expr: '3x - 10', a1: 3, k1: -10, val: 50 },
-        { expr: '2x + 30', a1: 2, k1: 30, val: 90 },
-        { expr: 'x + 40', a1: 1, k1: 40, val: 75 },
-        { expr: '4x - 20', a1: 4, k1: -20, val: 60 }
-      ];
-      const fam = pick(fams);
-      const idx = R(0, 2);
-      const ang1 = [a, b, c][idx];
-      const ang2 = [d, e, f][idx];
-      const x = (fam.val - fam.k1) / fam.a1;
-      const rhs = fam.val - fam.k1;
-      const ans = String(x);
-      const q = mkQ('TRIANGLE',
-        `\u0394${tri1} \u2245 \u0394${tri2}. \u2220${ang1} measures (${fam.expr})\u00b0 and its corresponding angle \u2220${ang2} measures ${fam.val}\u00b0. What is the value of x?`,
-        ans,
-        pickDistractors(ans, [String(x + 5), String(x - 5), String(x + 10), String(2 * x), String(x + 1), String(x - 1), '20', '25']));
-      const steps = [
-        { t: `Corresponding angles of congruent triangles are congruent, so \u2220${ang1} = \u2220${ang2}.`, why: 'CPCTC' },
-        { t: `${fam.expr} = ${fam.val}`, op: 'set the corresponding angles equal' }
-      ];
-      if (fam.k1 > 0) steps.push({ t: `${fam.a1 === 1 ? 'x' : fam.a1 + 'x'} = ${rhs}`, op: `\u2212 ${fam.k1} from both sides` });
-      else if (fam.k1 < 0) steps.push({ t: `${fam.a1}x = ${rhs}`, op: `+ ${-fam.k1} to both sides` });
-      if (fam.a1 > 1) steps.push({ t: `x = ${x}`, op: `\u00f7 ${fam.a1} on both sides` });
-      steps.push({ t: `Check: ${fam.expr} with x = ${x} is ${fam.val}. x = ${x}` });
-      q.work = steps;
-      q.concept = 'congruent-measures';
       return q;
     }
 
@@ -392,7 +292,6 @@ registerTopic({
       { t: `Vertex ${asked} is at the ${vIdx === 0 ? 'first' : vIdx === 1 ? 'second' : 'third'} position, so it matches vertex ${ans}.` },
       { t: `Vertex ${ans} corresponds to vertex ${asked}.` }
     ];
-    q.concept = 'corresponding-parts';
     return q;
   }
 });
